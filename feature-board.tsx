@@ -35,7 +35,7 @@ export function FeatureBoard({intro,onIntroFinished,onBack,onCases,onCreate,onLi
   })
   const caption=captions[active??(reviewNotice?'review':'cases')]
   return <main className={`feature-page hub board-hub${intro?' board-arriving':''}`}>
-    <div className="board-heading"><div><div className="board-caption">SCAM SHIFT / TRUNG TÂM ĐIỀU HÀNH</div><h2>Bảng hồ sơ điều tra</h2></div><span className="board-status">CA TRỰC / SẴN SÀNG</span></div>
+    <div className="board-heading"><div><h2>Bảng hồ sơ điều tra</h2></div><span className="board-status">CA TRỰC / SẴN SÀNG</span></div>
     <div className="camera-stage" onAnimationEnd={event=>{if(intro&&event.target===event.currentTarget&&event.animationName==='camera-approach')onIntroFinished()}}>
       <div className="room" aria-hidden="true"/><div className="lamp" aria-hidden="true"><span className="lamp-shade"/><span className="lamp-bulb"/></div><div className="light-pool" aria-hidden="true"/>
     <section className="wall" aria-label="Bảng chọn chức năng SCAM SHIFT" aria-busy={intro}>

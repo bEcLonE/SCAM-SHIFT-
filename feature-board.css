@@ -14,7 +14,7 @@
 /* Let the evidence wall fill the desktop canvas; its cqw-based objects and text scale together. */
 @media(min-width:701px){
   .board-heading{width:min(1320px,100%)}
-  .board-heading h2{font-size:clamp(30px,3.3vw,48px)}
+  .board-heading h2{font-size:clamp(26px,2.2vw,34px)}
   .board-caption{font-size:clamp(11px,.85vw,15px)}
   .board-status{font-size:clamp(11px,.8vw,14px)}
   .wall{width:min(1280px,calc(100% - 70px),calc((100svh - 170px)*1.95))}
@@ -24,7 +24,7 @@
 
 /* Cinematic transition: the real interactive board is the camera target. */
 .hub.board-hub{position:relative;min-height:calc(100svh - 66px);justify-content:flex-start;padding-top:5px;padding-bottom:0;gap:0}
-.board-heading{position:relative;z-index:5}
+.board-heading{position:relative;z-index:5;padding-bottom:14px;flex-shrink:0}
 .board-footer{position:absolute;left:4vw;right:4vw;bottom:5px;width:auto;z-index:5}
 .camera-stage{position:relative;width:min(1280px,calc(100% - 70px),calc((100svh - 170px)*1.95));aspect-ratio:1.95;isolation:isolate;flex:none;transform-origin:50% 50%;z-index:1}
 .camera-stage .wall{width:100%;height:100%;aspect-ratio:auto;position:relative;z-index:2}

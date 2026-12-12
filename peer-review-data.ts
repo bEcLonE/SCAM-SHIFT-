@@ -1,11 +1,11 @@
 export const reviewKey='scam-shift.peer-reviews.v1'
 export const reviewCriteria=[
-  {title:'Tính thực tiễn',description:'Tình huống sát thực tế, nguồn tham khảo đáng tin cậy.',weight:15},
-  {title:'Tính logic của bằng chứng',description:'Bằng chứng liên quan, có thể đối chiếu và kiểm chứng.',weight:25},
-  {title:'Tính chính xác của kết luận',description:'Đáp án đủ căn cứ, giải thích hợp lý, không suy diễn.',weight:25},
-  {title:'Nội dung và trải nghiệm',description:'Bối cảnh rõ ràng, nhiệm vụ và giao diện dễ sử dụng.',weight:15},
-  {title:'An toàn và giá trị giáo dục',description:'Bảo vệ dữ liệu cá nhân, hướng dẫn xử lý an toàn.',weight:15},
-  {title:'Trách nhiệm sử dụng AI',description:'Khai báo trung thực, kiểm tra nội dung do AI hỗ trợ.',weight:5}
+  {title:'Tính thực tiễn',description:'Tình huống phù hợp thực tế, có nguồn tham khảo đáng tin cậy.',weight:15},
+  {title:'Tính logic của bằng chứng',description:'Tài liệu có liên quan, đủ căn cứ để đối chiếu và kiểm chứng.',weight:25},
+  {title:'Tính chính xác của kết luận',description:'Đáp án chính xác, lập luận hợp lý, không suy diễn.',weight:25},
+  {title:'Chất lượng bài học và hướng dẫn xử lý',description:'Bài học rút ra phù hợp với tình huống, hướng dẫn người dân chính xác, an toàn và có khả năng áp dụng thực tế.',weight:20},
+  {title:'Chất lượng trình bày và trải nghiệm',description:'Nội dung rõ ràng, giao diện dễ sử dụng, độ khó phù hợp.',weight:10},
+  {title:'Trách nhiệm đối với nội dung số',description:'Bảo vệ thông tin cá nhân, minh bạch trong sử dụng AI.',weight:5}
 ] as const
 export type ReviewHistoryEntry={revision:string;ratings:number[];comment:string;conclusion:'agree'|'revise';savedAt:string}
 export type Review={caseKey:string;revision:string;ratings:number[];comment:string;conclusion:''|'agree'|'revise';savedAt:string;history?:ReviewHistoryEntry[]}

@@ -92,8 +92,8 @@ export function Notebook({game,found,findings,active,onSelect,onEdit,tutorialSte
   </div>
 }
 
-export function AfterAction({game,index,code,report,practice,unlockLabel,onNext,onArchive}:{
-  game:Case;index:number;code:string;report:Submission;practice:boolean;unlockLabel?:string;
+export function AfterAction({game,index,code,report,practice,onNext,onArchive}:{
+  game:Case;index:number;code:string;report:Submission;practice:boolean;
   onNext?:()=>void;onArchive?:()=>void
 }) {
 
@@ -134,7 +134,6 @@ export function AfterAction({game,index,code,report,practice,unlockLabel,onNext,
         {!practice && <> Kiểm chứng gồm đáp án {formatPoints(score.accuracy)}/30 và căn cứ {formatPoints(score.evidence)}/20.</>}</p>
       {report.legacy && <small>Hồ sơ chuyển từ v0.1. Nhật ký nguồn và hướng dẫn xử lý của bản cũ chỉ có dữ liệu một phần.</small>}
     </section>
-    {unlockLabel && <div className="unlock-notice" role="status">Đã mở khóa <strong>{unlockLabel}</strong></div>}
     {brief.guidance.length > 0 && <section className="aar-guidance"><h2><Icon name="shield"/>Hướng dẫn người dân</h2>
       <GuidanceList steps={brief.guidance}/>
     </section>}

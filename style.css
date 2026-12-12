@@ -290,7 +290,6 @@ summary{cursor:pointer}
 .archive-description p{margin:.22rem 0 0;color:var(--muted)}
 .archive-status strong,.archive-status small{display:block}
 .archive-status small{color:var(--muted);margin-top:.18rem}
-.unlock-notice{border-left:2px solid var(--gold);color:var(--gold);padding:.5rem .75rem;margin:.5rem 0 .9rem;background:var(--panel)}
 @media(max-width:640px){
   .archive-file{grid-template-columns:2.4rem minmax(0,1fr);gap:.55rem .7rem}
   .archive-status,.archive-file button{grid-column:2}
@@ -326,7 +325,7 @@ summary{cursor:pointer}
   .menu-dust i{animation:dust-drift 13s var(--dust-delay) ease-in-out infinite}
   .menu .toolbar button,.archive-file button{transition:background-color 130ms,color 130ms,border-color 130ms,transform 100ms}
   .menu .toolbar button:active,.archive-file button:active:not(:disabled){transform:translateY(1px)}
-  .screen-enter,.unlock-notice{animation:menu-arrive 160ms ease-out both}
+  .screen-enter{animation:menu-arrive 160ms ease-out both}
 }
 
 

@@ -28,7 +28,7 @@ export const fields:Record<ToolKind,{key:string;label:string;multi?:boolean}[]> 
   browser:[{key:'address',label:'Địa chỉ website mô phỏng'},{key:'heading',label:'Tiêu đề trang'},{key:'body',label:'Nội dung trang',multi:true}],
   transaction:[{key:'bank',label:'Ngân hàng'},{key:'owner',label:'Chủ tài khoản'},{key:'account',label:'Số tài khoản mô phỏng'},{key:'amount',label:'Số tiền'},{key:'body',label:'Nội dung giao dịch',multi:true}],
   call:[{key:'caller',label:'Người gọi'},{key:'phone',label:'Số điện thoại mô phỏng'},{key:'body',label:'Nội dung cuộc gọi',multi:true}],
-  portal:[{key:'organization',label:'Đơn vị'},{key:'heading',label:'Mục thông tin'},{key:'body',label:'Nội dung',multi:true}],
+  portal:[{key:'organization',label:'Tên trường'},{key:'heading',label:'Mục thông tin'},{key:'student',label:'Họ tên sinh viên (không bắt buộc)'},{key:'studentId',label:'Mã sinh viên mô phỏng (không bắt buộc)'},{key:'body',label:'Nội dung hồ sơ',multi:true}],
   document:[{key:'organization',label:'Đơn vị ban hành'},{key:'number',label:'Số văn bản'},{key:'body',label:'Nội dung',multi:true}],
   social:[{key:'author',label:'Tên trang hoặc người đăng'},{key:'time',label:'Thời gian'},{key:'body',label:'Bài đăng',multi:true}],
   shopping:[{key:'shop',label:'Cửa hàng'},{key:'order',label:'Mã đơn mô phỏng'},{key:'body',label:'Thông tin đơn hàng',multi:true}],

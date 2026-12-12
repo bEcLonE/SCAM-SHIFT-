@@ -1,4 +1,9 @@
+import { useNotification } from './notifications'
 import { AiEvidenceDesigner } from './ai-evidence-designer'
+import { loadApprovedOfficialCases, removeApprovedFromOfficial } from './approved-cases'
+import type { ApprovedOfficialCase } from './approved-cases'
+import { ApprovedCasePlay } from './approved-play'
+import type { Account } from './auth'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { Status, Case } from './cases'
@@ -6,7 +11,7 @@ import type { Finding } from './scoring'
 import { Icon, Portrait, RankMedal, CountUp, AnimatedProgress, EvidenceToast } from './presentation'
 import { Notebook, statuses } from './investigation'
 import { EvidencePreview } from './evidence-preview'
-import { emptyCase, loadCustomCases, newId, parseCase, scoreCustom, customKey, toolKinds, toolNames, upsertCustomCase, validateCase } from './custom-cases'
+import { authoringToolKinds, emptyCase, loadCustomCases, newId, parseCase, scoreCustom, customKey, toolKinds, toolNames, upsertCustomCase, validateCase } from './custom-cases'
 import type { CustomCase, CustomClaim, CustomDocument, CustomSubmission, ToolKind } from './custom-cases'
 import { fields, ToolCollection, evidenceFor, toolFor } from './tool-templates'
 import './custom-mode.css'
@@ -25,14 +30,17 @@ function notebookCase(c:CustomCase):Case {
     verdict:'VERIFY',lesson:c.conclusion}
 }
 const blankFinding=():Finding=>({status:'UNASSESSED',sources:[],reason:''})
-export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initialView?:'library'|'editor'}) {
+export function CustomMode({account=null,onBack,initialView='library'}:{account?:Account|null;onBack:()=>void;initialView?:'library'|'editor'}) {
   const [items,setItems]=useState(loadCustomCases)
+  const [approvedList,setApprovedList]=useState<ApprovedOfficialCase[]>(loadApprovedOfficialCases)
+  const [approvedTrial,setApprovedTrial]=useState<ApprovedOfficialCase|null>(null)
+  const [repoTab,setRepoTab]=useState<'trial'|'official'>('trial')
   const [view,setView]=useState<View>(initialView)
   const [libraryFilter,setLibraryFilter]=useState<LibraryFilter>('all')
   const [libraryQuery,setLibraryQuery]=useState('')
   const [current,setCurrent]=useState<CustomCase|null>(()=>initialView==='editor'?emptyCase():null)
   const [step,setStep]=useState(0)
-  const [notice,setNotice]=useState('')
+  const setNotice=useNotification()
   const [dirty,setDirty]=useState(false)
   const [activeClaim,setActiveClaim]=useState(0)
   const [playTool,setPlayTool]=useState<ToolKind|null>(null)
@@ -44,7 +52,7 @@ export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initi
   const [openAnswer,setOpenAnswer]=useState<string|null>(null)
   const importRef=useRef<HTMLInputElement>(null)
   const editVersion=useRef(1)
-  useEffect(()=>{try{localStorage.setItem(customKey,JSON.stringify(items))}catch{setNotice('Không thể lưu màn chơi trong trình duyệt này.')}},[items])
+  useEffect(()=>{try{localStorage.setItem(customKey,JSON.stringify(items))}catch{setNotice('Không thể lưu màn chơi trong trình duyệt này.','error')}},[items])
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),2200);return()=>window.clearTimeout(timer)},[toast])
   function update(change:(c:CustomCase)=>CustomCase) {
     if(!current)return
@@ -60,13 +68,13 @@ export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initi
   function saveDraft(){if(!current)return;save(current);setDirty(false);setNotice('Đã lưu màn chơi trong kho.')}
   function play(c:CustomCase) {
     const errors=validateCase(c)
-    if(errors.length){setCurrent(c);setStep(errors[0].step);setNotice(errors.map(e=>e.message).join(' '));setView('editor');return}
+    if(errors.length){setCurrent(c);setStep(errors[0].step);setNotice(errors.map(e=>e.message).join(' '),'error');setView('editor');return}
     save(c)
     setCurrent(c);setDirty(false);setFound([]);setToast(null);setFindings(c.claims.map(blankFinding));setActiveClaim(0);setPlayTool(null);setVerdict('');setSubmission(null);setView('play')
   }
   function exportCase(c:CustomCase) {
     const errors=validateCase(c)
-    if(errors.length){begin(c);setStep(errors[0].step);setNotice(errors.map(e=>e.message).join(' '));return}
+    if(errors.length){begin(c);setStep(errors[0].step);setNotice(errors.map(e=>e.message).join(' '),'error');return}
     const {latest:_,...portable}=c
     const blob=new Blob([JSON.stringify(portable,null,2)],{type:'application/json'})
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${c.title.trim().replace(/[^\p{L}\p{N}-]+/gu,'-')||'scam-shift'}.case.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
@@ -78,9 +86,13 @@ export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initi
       const c=parseCase(JSON.parse(await file.text()))
       const copy={...c,latest:undefined}
       setItems(all=>upsertCustomCase(all,copy));setNotice(`Đã nhập ${copy.title||'bản nháp'}${items.some(item=>item.id===copy.id)?' và cập nhật màn cùng ID':''}.`)
-    }catch(error){setNotice(error instanceof Error?error.message:'Không thể đọc file.')}
+    }catch(error){setNotice(error instanceof Error?error.message:'Không thể đọc file.','error')}
   }
   function remove(c:CustomCase){if(window.confirm(`Xóa màn “${c.title||'Chưa đặt tên'}”?`))setItems(all=>all.filter(item=>item.id!==c.id))}
+  if(approvedTrial) return <ApprovedCasePlay caseData={approvedTrial.data} onBack={()=>{
+    setApprovedTrial(null)
+    window.scrollTo(0,0)
+  }}/>
   if(view==='library'){
     const readyCount=items.filter(c=>!validateCase(c).length).length
     const visible=items.filter(c=>{
@@ -88,14 +100,26 @@ export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initi
       return (libraryFilter==='all'||(libraryFilter==='ready')===ready) &&
         `${c.title} ${c.topic} ${c.author}`.toLocaleLowerCase('vi').includes(libraryQuery.trim().toLocaleLowerCase('vi'))
     })
-    return <main className="custom-mode custom-library"><div className="custom-heading"><div><small>CASE CREATOR / KHO MÀN CỦA TÔI</small><h1>Kho màn chơi thử</h1><p>Lưu tình huống của bạn, chỉnh sửa và chơi thử ngay trong kho.</p></div><button onClick={onBack}>← Bảng hồ sơ</button></div>
-      <div className="custom-actions custom-library-actions"><button className="primary" onClick={()=>create()}>+ Tạo màn chơi mới</button><button onClick={()=>importRef.current?.click()}>Nhập .case.json</button><input hidden ref={importRef} type="file" accept=".json,.case.json" onChange={importCase}/></div>
-      {notice&&<p role="status" className="custom-notice">{notice}</p>}
+    return <main className="custom-mode custom-library"><div className="custom-heading"><div><small>CASE CREATOR / KHO MÀN CỦA TÔI</small><h1>{repoTab==='trial'?'Kho màn chơi thử':'Kho màn chính'}</h1></div><button onClick={onBack}>← Bảng hồ sơ</button></div>
+      <div className="custom-repo-tabs" role="tablist" aria-label="Chọn kho màn chơi">
+        <button type="button" role="tab" aria-selected={repoTab==='trial'} className={repoTab==='trial'?'selected':''} onClick={()=>setRepoTab('trial')}>Kho màn chơi thử <span>{items.length}</span></button>
+        <button type="button" role="tab" aria-selected={repoTab==='official'} className={repoTab==='official'?'selected':''} onClick={()=>{setApprovedList(loadApprovedOfficialCases());setRepoTab('official')}}>Kho màn chính <span>{approvedList.length}</span></button>
+      </div>
+      {repoTab==='official'?<>
+        <div className="custom-cards">{approvedList.map((entry,index)=>{const c=entry.data;return <article key={entry.caseId} className="custom-card" style={{animationDelay:`${Math.min(index,8)*50}ms`}}>
+          <div className="custom-card-head"><span className="custom-folder-icon"><FolderIcon/></span><div className="custom-card-file"><small>HỒ SƠ {String(index+1).padStart(2,'0')}</small><span>Phiên bản {c.version}</span></div><span className="custom-card-badge ready">Đã phê duyệt</span></div>
+          <h2>{c.title||'Màn chưa đặt tên'}</h2><p className="custom-card-author"><Icon name="directory"/>{c.author||'Chưa có tác giả'}</p>
+          <div className="custom-card-stats"><div><Icon name="check"/><strong>{c.claims.length}</strong><span>Nhận định</span></div><div><Icon name="document"/><strong>{c.documents.length}</strong><span>Tài liệu</span></div></div>
+          <div className="custom-card-last"><span>Phê duyệt bởi</span><strong>{entry.approvedBy}</strong></div>
+          <div className="custom-card-actions"><button className="primary" onClick={()=>{setApprovedTrial(entry);window.scrollTo(0,0)}}>▷ &nbsp;Chơi thử</button>{account?.role==='admin'&&<button onClick={()=>{if(!window.confirm(`Gỡ “${c.title}” khỏi kho màn chính?`))return;const res=removeApprovedFromOfficial(account,entry.caseId);if(res.ok){setApprovedList(res.list);setNotice(`Đã gỡ “${c.title}” khỏi kho màn chính.`)}else setNotice(res.error,'error')}}>Gỡ</button>}</div>
+        </article>})}</div>
+        {!approvedList.length&&<p className="custom-library-empty">Chưa có màn chơi nào được Quản trị viên phê duyệt lên kho màn chính.</p>}
+      </>:<>
       <div className="custom-library-bar"><div className="custom-library-filters" role="group" aria-label="Lọc màn chơi">
         <button className={libraryFilter==='all'?'selected':''} aria-pressed={libraryFilter==='all'} onClick={()=>setLibraryFilter('all')}>Tất cả <span>{items.length}</span></button>
         <button className={libraryFilter==='ready'?'selected':''} aria-pressed={libraryFilter==='ready'} onClick={()=>setLibraryFilter('ready')}>Đủ dữ liệu <span>{readyCount}</span></button>
         <button className={libraryFilter==='draft'?'selected':''} aria-pressed={libraryFilter==='draft'} onClick={()=>setLibraryFilter('draft')}>Bản nháp <span>{items.length-readyCount}</span></button></div>
-        <label className="custom-library-search"><span aria-hidden="true">⌕</span><input value={libraryQuery} onChange={e=>setLibraryQuery(e.target.value)} placeholder="Tìm màn chơi..." aria-label="Tìm màn chơi"/></label></div>
+        <div className="custom-library-tools"><button className="primary" onClick={()=>create()}>+ Tạo màn chơi mới</button><button onClick={()=>importRef.current?.click()}>Nhập .case.json</button><input hidden ref={importRef} type="file" accept=".json,.case.json" onChange={importCase}/><label className="custom-library-search"><span aria-hidden="true">⌕</span><input value={libraryQuery} onChange={e=>setLibraryQuery(e.target.value)} placeholder="Tìm màn chơi..." aria-label="Tìm màn chơi"/></label></div></div>
       <div className="custom-cards" key={libraryFilter}>{visible.map((c,index)=>{const ready=!validateCase(c).length;return <article key={c.id} className="custom-card" style={{animationDelay:`${Math.min(index,8)*50}ms`}}>
         <div className="custom-card-head"><span className="custom-folder-icon"><FolderIcon/></span><div className="custom-card-file"><small>HỒ SƠ {String(items.indexOf(c)+1).padStart(2,'0')}</small><span>Phiên bản {c.version}</span></div><span className={`custom-card-badge ${ready?'ready':'draft'}`}>{ready?'Đủ dữ liệu':'Bản nháp'}</span></div>
         <h2>{c.title||'Màn chưa đặt tên'}</h2><p className="custom-card-author"><Icon name="directory"/>{c.author||'Chưa có tác giả'}</p>
@@ -103,35 +127,53 @@ export function CustomMode({onBack,initialView='library'}:{onBack:()=>void;initi
         <div className="custom-card-last"><span>Chơi thử gần nhất</span><strong>{c.latest?`${c.latest.score}/100${c.latest.version!==c.version?' · bản cũ':''}`:'Chưa chơi'}</strong></div>
         <div className="custom-card-actions"><button className="primary" disabled={!ready} onClick={()=>play(c)}>▷ &nbsp;Chơi thử</button><button onClick={()=>begin(c)}>✎ &nbsp;Chỉnh sửa</button><details className="custom-card-menu"><summary aria-label={`Thêm tùy chọn cho ${c.title||'màn chưa đặt tên'}`}>•••</summary><div><button disabled={!ready} onClick={event=>{exportCase(c);event.currentTarget.closest('details')?.removeAttribute('open')}}>↓ &nbsp;Xuất JSON</button><button className="danger" onClick={event=>{remove(c);event.currentTarget.closest('details')?.removeAttribute('open')}}>✕ &nbsp;Xóa màn</button></div></details></div>
       </article>})}</div>
-      {!visible.length&&<p key={libraryFilter} className="custom-library-empty">{items.length?'Không tìm thấy màn phù hợp.':'Kho chưa có màn chơi. Chọn “Tạo màn chơi” để bắt đầu.'}</p>}</main>
+      {!visible.length&&<p key={libraryFilter} className="custom-library-empty">{items.length?'Không tìm thấy màn phù hợp.':'Kho chưa có màn chơi. Chọn “Tạo màn chơi” để bắt đầu.'}</p>}
+      </>}</main>
   }
   if(!current)return null
   const completedClaims=current.claims.filter(c=>c.answer&&c.explanation.trim()&&c.sets.some(s=>s.length)).length
   const claimProgress=current.claims.length?Math.round(completedClaims/current.claims.length*100):0
   if(view==='editor')return <main className="custom-mode custom-editor"><div className="custom-heading"><div><small>CASE CREATOR / PHIÊN BẢN {current.version}</small><h1>{current.title||'Tạo màn chơi'}</h1><span className="custom-save-state">{items.some(item=>item.id===current.id)?dirty?'Thay đổi chưa lưu':'Đã lưu trong kho':'Chưa lưu trong kho'}</span></div><button onClick={()=>{if((dirty||(!items.some(item=>item.id===current.id)&&current.title.trim()))&&!window.confirm('Thay đổi chưa lưu sẽ bị bỏ. Quay về kho màn?'))return;setView('library')}}>← Kho màn của tôi</button></div>
-    <div className="custom-editor-layout"><nav aria-label="Các bước tạo màn">{steps.map((label,i)=><button key={label} className={step===i?'selected':''} onClick={()=>{setStep(i);setNotice('')}}><span>{String(i+1).padStart(2,'0')}</span>{label}</button>)}</nav>
+    <div className="custom-editor-layout"><nav aria-label="Các bước tạo màn">{steps.map((label,i)=><button key={label} className={step===i?'selected':''} aria-current={step===i?'step':undefined} onClick={()=>{setStep(i);setNotice('')}}><span aria-hidden="true">{i+1}</span>{label}</button>)}</nav>
       <div className={`custom-step${step===3?' custom-step-four':''}`}>
+        <progress className="studio-progress" aria-label="Vị trí trong quy trình tạo màn" value={step+1} max={steps.length}/>
         {step===3?<header className="custom-four-heading"><div><small>BƯỚC 04 / 05</small><h2>Kết luận & chấm điểm</h2><p>Thiết lập đáp án, căn cứ và cách xử lý phù hợp cho vụ việc.</p></div><small>HỒ SƠ {String(Math.max(1,items.findIndex(c=>c.id===current.id)+1)).padStart(2,'0')}</small></header>:<><small>BƯỚC {String(step+1).padStart(2,'0')} / 05</small><h2>{steps[step]}</h2></>}
-        {notice&&<p role="alert" className="custom-notice">{notice}</p>}
-        {step===0&&<div className="custom-form">{([
-          ['title','Tên màn chơi','Ví dụ: Thông báo học bổng'],['author','Tên người tạo',''],['topic','Chủ đề',''],['reporter','Tên nhân vật',''],
-          ['report','Lời trình báo hoặc mô tả tình huống',''],['request','Yêu cầu hỗ trợ','']
-        ] as const).map(([key,label,placeholder])=><label key={key}>{label}{['report','request'].includes(key)?<textarea value={current[key]} placeholder={placeholder} onChange={e=>update(c=>({...c,[key]:e.target.value}))}/>:<input value={current[key]} placeholder={placeholder} onChange={e=>update(c=>({...c,[key]:e.target.value}))}/>}</label>)}</div>}
+        {step===0&&<>
+          <fieldset className="studio-section custom-form">
+            <legend>Thông tin màn chơi</legend>
+            {([
+              ['title','Tên màn chơi','Ví dụ: Thông báo học bổng'],
+              ['author','Tên người tạo',''],
+              ['topic','Chủ đề',''],
+              ['reporter','Tên nhân vật','']
+            ] as const).map(([key,label,placeholder])=><label key={key}>{label}<input value={current[key]} placeholder={placeholder} onChange={e=>update(c=>({...c,[key]:e.target.value}))}/></label>)}
+          </fieldset>
+          <fieldset className="studio-section custom-form">
+            <legend>Tình huống và yêu cầu</legend>
+            {([
+              ['report','Lời trình báo hoặc mô tả tình huống'],
+              ['request','Yêu cầu hỗ trợ']
+            ] as const).map(([key,label])=><label key={key}>{label}<textarea value={current[key]} onChange={e=>update(c=>({...c,[key]:e.target.value}))}/></label>)}
+          </fieldset>
+        </>}
         {step===1&&<><p>Mỗi lời khẳng định là một thông tin cụ thể người chơi cần kiểm chứng. Đáp án được thiết lập ở bước 04.</p>
           {current.claims.map((claim,i)=><div className="custom-entry" key={claim.id}><label>Lời khẳng định {i+1}<textarea value={claim.text} onChange={e=>update(c=>({...c,claims:c.claims.map(x=>x.id===claim.id?{...x,text:e.target.value}:x)}))}/></label><button onClick={()=>update(c=>({...c,claims:c.claims.filter(x=>x.id!==claim.id)}))}>Xóa</button></div>)}
           <button onClick={()=>update(c=>({...c,claims:[...c.claims,{id:newId(),text:'',answer:'',sets:[[]],explanation:''}]}))}>+ Thêm lời khẳng định</button></>}
         {step===2&&<><p>Đối chiếu với: {current.claims.map((c,i)=>`${i+1}. ${c.text||'Chưa nhập'}`).join(' · ')||'Chưa có lời khẳng định'}</p>
-          {current.documents.map((doc,i)=><div className="custom-entry" key={doc.id}><div className="custom-entry-heading"><strong>{doc.id} · {doc.title||'Tài liệu mới'}</strong>{doc.designMode!=='ai'&&<EvidencePreview doc={evidenceFor(doc)} label="Xem trước"/>}<button onClick={()=>{
+          {current.documents.map(doc=><article className="custom-entry studio-evidence-card" data-template={doc.designMode==='ai'?'ai':doc.templateType} key={doc.id}><header className="custom-entry-heading"><div className="studio-evidence-title"><small>{doc.id} · {doc.designMode==='ai'?'Giao diện AI':toolNames[doc.templateType]}</small><h3>{doc.title||'Tài liệu mới'}</h3></div>{doc.designMode!=='ai'&&<EvidencePreview doc={evidenceFor(doc)} label="Xem trước"/>}<button onClick={()=>{
             const affected=current.claims.filter(claim=>claim.sets.some(set=>set.includes(doc.id))).map(claim=>claim.text)
             if(affected.length&&!window.confirm(`Tài liệu này là căn cứ của: ${affected.join('; ')}. Xóa và chỉnh lại đáp án?`))return
             update(c=>({...c,documents:c.documents.filter(x=>x.id!==doc.id),claims:c.claims.map(claim=>({...claim,sets:claim.sets.map(set=>set.filter(id=>id!==doc.id))}))}))
-          }}>Xóa</button></div><div className="ai-method-picker" role="group" aria-label="Phương thức tạo bằng chứng"><button aria-pressed={doc.designMode!=='ai'} onClick={()=>changeDoc(doc.id,d=>({...d,designMode:'template',aiLayout:undefined}))}>Sử dụng mẫu giao diện có sẵn</button><button aria-pressed={doc.designMode==='ai'} onClick={()=>changeDoc(doc.id,d=>({...d,designMode:'ai',templateType:'document'}))}>Thiết kế giao diện với AI</button></div>
+          }}>Xóa</button></header><div className="ai-method-picker" role="group" aria-label="Phương thức tạo bằng chứng"><button aria-pressed={doc.designMode!=='ai'} onClick={()=>changeDoc(doc.id,d=>({...d,designMode:'template',aiLayout:undefined}))}>Sử dụng mẫu giao diện có sẵn</button><button aria-pressed={doc.designMode==='ai'} onClick={()=>changeDoc(doc.id,d=>({...d,designMode:'ai',templateType:'document'}))}>Thiết kế giao diện với AI</button></div>
             {doc.designMode==='ai'?<AiEvidenceDesigner doc={doc} onChange={next=>changeDoc(doc.id,()=>next)} onSave={layout=>{const next={...current,documents:current.documents.map(d=>d.id===doc.id?{...d,aiLayout:layout}:d),version:editVersion.current,updatedAt:new Date().toISOString()};setCurrent(next);save(next);setDirty(false)}}/>:<><label>Tên tài liệu<input value={doc.title} onChange={e=>changeDoc(doc.id,d=>({...d,title:e.target.value}))}/></label>
-            <label>Loại công cụ<select value={doc.templateType} onChange={e=>changeDoc(doc.id,d=>({...d,templateType:e.target.value as ToolKind,data:{},messages:e.target.value==='chat'?[{sender:'',time:'',body:''}]:undefined}))}>{toolKinds.map(kind=><option key={kind} value={kind}>{toolNames[kind]}</option>)}</select></label>
+            <label>Loại công cụ<select value={doc.templateType} onChange={e=>changeDoc(doc.id,d=>({...d,templateType:e.target.value as ToolKind,data:{},messages:e.target.value==='chat'?[{sender:'',time:'',body:''}]:undefined}))}>
+              {!authoringToolKinds.some(kind=>kind===doc.templateType)&&<option value={doc.templateType}>{toolNames[doc.templateType]} (mẫu cũ)</option>}
+              {authoringToolKinds.map(kind=><option key={kind} value={kind}>{toolNames[kind]}</option>)}
+            </select></label>
             {fields[doc.templateType].map(field=><label key={field.key}>{field.label}{field.multi?<textarea value={doc.data[field.key]||''} onChange={e=>changeDoc(doc.id,d=>({...d,data:{...d.data,[field.key]:e.target.value}}))}/>:<input value={doc.data[field.key]||''} onChange={e=>changeDoc(doc.id,d=>({...d,data:{...d.data,[field.key]:e.target.value}}))}/>}</label>)}
             {doc.templateType==='chat'&&<><h3>Tin nhắn</h3>{doc.messages?.map((message,m)=><div className="custom-message-fields" key={m}><input aria-label="Người gửi" placeholder="Người gửi" value={message.sender} onChange={e=>changeMessage(doc.id,m,'sender',e.target.value)}/><input aria-label="Thời gian" placeholder="Thời gian" value={message.time} onChange={e=>changeMessage(doc.id,m,'time',e.target.value)}/><textarea aria-label="Nội dung tin nhắn" placeholder="Nội dung tin nhắn" value={message.body} onChange={e=>changeMessage(doc.id,m,'body',e.target.value)}/><button onClick={()=>changeDoc(doc.id,d=>({...d,messages:d.messages?.filter((_,i)=>i!==m)}))}>Xóa tin</button></div>)}
               <button onClick={()=>changeDoc(doc.id,d=>({...d,messages:[...(d.messages||[]),{sender:'',time:'',body:''}]}))}>+ Thêm tin nhắn</button></>}
-          </>}</div>)}<button onClick={()=>update(c=>({...c,documents:[...c.documents,{id:`E${String(Math.max(0,...c.documents.map(d=>Number(d.id.slice(1))||0))+1).padStart(2,'0')}`,title:'',templateType:'email',data:{}}]}))}>+ Thêm tài liệu</button></>}
+          </>}</article>)}<button onClick={()=>update(c=>({...c,documents:[...c.documents,{id:`E${String(Math.max(0,...c.documents.map(d=>Number(d.id.slice(1))||0))+1).padStart(2,'0')}`,title:'',templateType:'email',data:{}}]}))}>+ Thêm tài liệu</button></>}
         {step===3&&<><div className="custom-claim-progress"><span className="custom-progress-check" aria-hidden="true">✓</span><div><strong>Đã hoàn thành {completedClaims}/{current.claims.length} lời khẳng định</strong><div className="custom-progress-track" role="progressbar" aria-label="Tiến độ thiết lập lời khẳng định" aria-valuenow={completedClaims} aria-valuemin={0} aria-valuemax={current.claims.length||1}><span style={{width:`${claimProgress}%`}}/></div></div><span>{claimProgress===100?'Hoàn tất':'Đang thiết lập'}<br/>{claimProgress}%</span></div>
           <div className="custom-four-section-title"><span>ĐÁP ÁN & CĂN CỨ</span><span>{String(current.claims.length).padStart(2,'0')} lời khẳng định</span></div>
           {current.claims.map((claim,i)=>{const complete=!!(claim.answer&&claim.explanation.trim()&&claim.sets.some(s=>s.length));const sourceCount=new Set(claim.sets.flat()).size;const expanded=openAnswer===claim.id;return <div className="custom-claim-card" key={claim.id}><div className="custom-claim-paper"><div className="custom-claim-paper-top"><span>LỜI KHẲNG ĐỊNH {String(i+1).padStart(2,'0')}</span><span className={complete?'is-complete':''}>{complete?'✓ Đã thiết lập':'Chưa hoàn thành'}</span></div><h3>{claim.text||'Chưa nhập lời khẳng định'}</h3><div className="custom-claim-paper-bottom"><span>{claim.answer?answers[claim.answer]:'Chưa chọn đáp án'} · {sourceCount} tài liệu căn cứ</span><button aria-expanded={expanded} onClick={()=>setOpenAnswer(expanded?null:claim.id)}>{expanded?'Thu gọn ↑':complete?'Chỉnh sửa đáp án ↓':'Thiết lập đáp án ↓'}</button></div></div>

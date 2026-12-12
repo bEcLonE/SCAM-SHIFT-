@@ -1,6 +1,10 @@
+import { canAccessLibrary, canAccessPeerReview, canCreateCase, loadSession, logoutSession } from './auth'
+import type { Account } from './auth'
+import { AccountControl, LoginDialog } from './auth-ui'
 import { PeerReview } from './peer-review'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { NotificationProvider, useNotification } from './notifications'
 import { shiftDate, cases, practice as practiceCase } from './cases'
 import type { Tool, Verdict } from './cases'
 import { tools } from './simulators'
@@ -20,6 +24,7 @@ import { caseCode as code, changeEntry, freshDraft, loadProgress, needsChapterCo
 import type { Draft } from './progression'
 import './style.css'
 import './cinematic.css'
+import './studio.css'
 
 type Screen = 'menu' | 'feature-board' | 'archive' | 'archive-report' | 'desk' | 'report' | 'summary' | 'custom-create' | 'custom-library' | 'peer-review'
 const practiceIndex = cases.length
@@ -28,6 +33,9 @@ const initial = ['Email thu bổ sung và phiếu đính kèm','Bài tuyển d�
 const tutorialSteps = 8
 
 function App() {
+  const notify = useNotification()
+  const [account,setAccount] = useState<Account|null>(loadSession)
+  const [loginModal,setLoginModal] = useState<{open:boolean;reason?:string;pendingScreen?:Screen}>({open:false})
   const [screen,setScreen] = useState<Screen>('menu')
   const [archivedCase,setArchivedCase] = useState(0)
   const [progress,setProgress] = useState(loadProgress)
@@ -76,10 +84,33 @@ function App() {
   useEffect(() => {
 
     if (chapterConsent) return
-    try { localStorage.setItem(progressKey,JSON.stringify(progress)) } catch { setStorageFailed(true) }
+    try {
+      localStorage.setItem(progressKey,JSON.stringify(progress))
+      setStorageFailed(false)
+    } catch { setStorageFailed(true) }
   },[progress,chapterConsent])
 
+  useEffect(() => {
+    if (storageFailed) notify('Trình duyệt không lưu được tiến trình. Hãy giữ trang mở để tiếp tục.','error')
+  },[storageFailed,notify])
+
   function start() { setPractice(null); if (chapterConsent) setOverlay('chapter'); else {setOverlay(null);setScreen('archive')} }
+  function openProtected(target: 'custom-create' | 'custom-library' | 'peer-review', reason: string) {
+    const allowed = target === 'custom-create' ? canCreateCase(account) : target === 'custom-library' ? canAccessLibrary(account) : canAccessPeerReview(account)
+    if (!allowed) {
+      setLoginModal({ open: true, reason, pendingScreen: target })
+      return
+    }
+    setScreen(target)
+    window.scrollTo(0,0)
+  }
+  function handleLogout() {
+    logoutSession()
+    setAccount(null)
+    if (screen === 'custom-create' || screen === 'custom-library' || screen === 'peer-review') {
+      setScreen('feature-board')
+    }
+  }
   function clearBoardTimers() { if(boardFadeTimer.current!==null)window.clearTimeout(boardFadeTimer.current);if(boardEndTimer.current!==null)window.clearTimeout(boardEndTimer.current);boardFadeTimer.current=null;boardEndTimer.current=null }
   function finishBoardIntro() { clearBoardTimers();setBoardIntro(false);setBoardCurtain(false);setScreen('feature-board') }
   function menu() { clearBoardTimers();setPractice(null);setOverlay(null);setCaseIntro(null);setMenuNotice(false);setBoardIntro(false);setBoardCurtain(false);setScreen('menu');window.scrollTo(0,0) }
@@ -152,7 +183,11 @@ function App() {
     audio.play(result.decision===result.decisionMax?'complete':'error')
     if (practice) setPracticeReport(submission)
     else {
-      if (cases[index+1] && !unlocked(progress,index+1)) {setJustUnlocked(index+1);audio.play('unlock',.46)}
+      if (cases[index+1] && !unlocked(progress,index+1)) {
+        setJustUnlocked(index+1)
+        audio.play('unlock',.46)
+        notify(`Đã mở khóa ${code(index+1)}.`)
+      }
       setProgress(value => changeEntry(value,index,slot => ({
         latest:submission,best:Math.max(slot.best ?? 0,result.total)
       })))
@@ -178,9 +213,9 @@ function App() {
           {screen === 'feature-board' && <button disabled={boardIntro} onClick={menu}>← Menu chính</button>}
         {screen === 'desk' && <><button onClick={() => setOverlay('rules')}>Sổ tay</button><button onClick={() => setOverlay('pause')}>Tạm dừng</button></>}
         {audio.controls}
+        <AccountControl account={account} onOpenLogin={() => setLoginModal({ open: true })} onLogout={handleLogout} />
       </div>
     </header>
-    {storageFailed && <div className="storage" role="status">Trình duyệt không lưu được tiến trình. Hãy giữ trang mở để tiếp tục.</div>}
     {screen === 'menu' && <main className="menu">
       <Workstation/>
       <section className="menu-copy"><h1>SCAM <em>SHIFT</em></h1>
@@ -194,13 +229,13 @@ function App() {
       </section>
     </main>}
     {screen === 'feature-board' && <FeatureBoard intro={boardIntro} onIntroFinished={finishBoardIntro} onBack={menu} onCases={start}
-      onCreate={()=>{setScreen('custom-create');window.scrollTo(0,0)}}
-      onLibrary={()=>{setScreen('custom-library');window.scrollTo(0,0)}}
-      onReview={()=>{setScreen('peer-review');window.scrollTo(0,0)}} onGuide={beginPractice} reviewNotice={menuNotice}/>}
+      onCreate={()=>openProtected('custom-create','Đăng nhập để tạo màn chơi mới.')}
+      onLibrary={()=>openProtected('custom-library','Đăng nhập để truy cập Kho màn chơi thử.')}
+      onReview={()=>openProtected('peer-review','Đăng nhập để tham gia đánh giá chéo.')} onGuide={beginPractice} reviewNotice={menuNotice}/>}
     <div className={`board-fade-curtain${boardCurtain?' dark':''}`} aria-hidden="true"/>
-    {(screen === 'custom-create' || screen === 'custom-library') && <CustomMode key={screen} initialView={screen === 'custom-create' ? 'editor' : 'library'} onBack={board}/>}
+    {(screen === 'custom-create' || screen === 'custom-library') && account && <CustomMode key={screen} account={account} initialView={screen === 'custom-create' ? 'editor' : 'library'} onBack={board}/>}
 
-    {screen === 'peer-review' && <PeerReview onBack={board}/>}
+    {screen === 'peer-review' && account && <PeerReview key={account.id} account={account} onBack={board}/>}
     {screen === 'archive' && <CaseArchive progress={progress} recentlyUnlocked={justUnlocked} onOpen={openCase} onMenu={board}
       onReport={target=>{setArchivedCase(target);setScreen('archive-report');window.scrollTo(0,0)}}/>}
     {screen === 'desk' && session && <main className={caseIntro===null || revealingDesk ? 'work desk-content-ready' : 'work'}>
@@ -266,7 +301,7 @@ function App() {
       </div>
     </main>}
     {screen === 'report' && report && <AfterAction game={game} index={index} code={code(index)} report={report} practice={!!practice}
-      unlockLabel={!practice && justUnlocked !== null ? code(justUnlocked) : undefined} onNext={next}
+      onNext={next}
       onArchive={!practice ? start : undefined}/>}
     {screen === 'archive-report' && latest[archivedCase] && <AfterAction game={cases[archivedCase]} index={archivedCase}
       code={code(archivedCase)} report={latest[archivedCase]} practice={false} onArchive={start}/>}
@@ -306,6 +341,12 @@ function App() {
       {overlay === 'chapter' && <><h2>Bắt đầu Chapter 01 mới?</h2><p>Năm vụ đã thay kịch bản. Bản lưu cũ được giữ trong trình duyệt, điểm và nhận định cũ không chuyển sang bộ vụ mới.</p><div className="toolbar"><button onClick={() => setOverlay(null)}>Quay lại</button><button className="primary" onClick={() => {setChapterConsent(false);setOverlay(null);setScreen('archive')}}>Xác nhận bắt đầu lại</button></div></>}
       {overlay === 'submit' && <><h2>Nộp với ghi nhận còn thiếu?</h2><p>Một số lời khai chưa có đánh giá hoặc tài liệu đi kèm. Bạn có thể nộp hồ sơ với thông tin hiện có.</p><div className="toolbar"><button onClick={() => setOverlay(null)}>Quay lại sổ tay</button><button className="primary" onClick={submit}>Xác nhận nộp</button></div></>}
     </section></TerminalDialog>}
+    {loginModal.open && <LoginDialog reason={loginModal.reason} onSuccess={acc => {
+      setAccount(acc)
+      const pending = loginModal.pendingScreen
+      setLoginModal({ open: false })
+      if (pending) { setScreen(pending); window.scrollTo(0, 0) }
+    }} onGuest={() => setLoginModal({ open: false })} />}
   </div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<NotificationProvider><App/></NotificationProvider>)

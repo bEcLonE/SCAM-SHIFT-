@@ -7,6 +7,7 @@ export const customKey = 'scam-shift.custom-cases.v1'
 export const schemaVersion = 1
 export const toolKinds = ['email','sms','chat','directory','browser','transaction','call','portal','document','social','shopping','app','media','qr'] as const
 export type ToolKind = typeof toolKinds[number]
+export const authoringToolKinds = ['email','sms','chat','directory','transaction','portal','document','social','qr'] as const satisfies readonly ToolKind[]
 export const toolNames:Record<ToolKind,string> = {
   email:'Hộp thư',sms:'Điện thoại',chat:'Đoạn chat',directory:'Danh bạ',browser:'Trình duyệt',
   transaction:'Giao dịch',call:'Cuộc gọi',portal:'Cổng sinh viên',document:'Văn bản',

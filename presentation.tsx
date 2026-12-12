@@ -49,6 +49,10 @@ export function SystemStatus() {
 }
 
 export function EvidenceToast({id,title}:{id:string;title:string}) {
+  return <StatusToast label="Bằng chứng mới" heading="Đã thu thập bằng chứng" detail={<><b>{id}</b> · {title}</>}/>
+}
+
+export function StatusToast({label,heading,detail,tone='success',onDismiss}:{label:string;heading:string;detail:ReactNode;tone?:'success'|'error';onDismiss?:()=>void}) {
   const toast=useRef<HTMLElement>(null)
   useEffect(()=>{
     const element=toast.current
@@ -58,10 +62,11 @@ export function EvidenceToast({id,title}:{id:string;title:string}) {
       if(typeof element.hidePopover==='function' && element.isConnected && element.matches(':popover-open')) element.hidePopover()
     }
   },[])
-  return <aside ref={toast} className="evidence-toast" popover="manual" role="status">
-    <div className="evidence-toast-icon" aria-hidden="true"><Icon name="document"/><span><Icon name="check"/></span></div>
-    <div className="evidence-toast-copy"><span className="evidence-toast-label">Bằng chứng mới</span>
-      <strong>Đã thu thập bằng chứng</strong><small><b>{id}</b> · {title}</small></div>
+  return <aside ref={toast} className={`evidence-toast${onDismiss?' status-toast':''}${tone==='error'?' is-error':''}`} popover="manual" role={tone==='error'?'alert':'status'} aria-atomic="true">
+    <div className="evidence-toast-icon" aria-hidden="true"><Icon name={tone==='error'?'warning':'document'}/><span><Icon name={tone==='error'?'cross':'check'}/></span></div>
+    <div className="evidence-toast-copy"><span className="evidence-toast-label">{label}</span>
+      <strong>{heading}</strong><small>{detail}</small></div>
+    {onDismiss&&<button type="button" className="status-toast-close" aria-label="Đóng thông báo" onClick={onDismiss}><Icon name="cross"/></button>}
   </aside>
 }
 

@@ -1,3 +1,4 @@
+import { useNotification } from './notifications'
 import { useMemo, useRef, useState } from 'react'
 import type { CustomDocument } from './custom-cases'
 import { buildEvidencePrompt, parseEvidenceLayout } from './ai-evidence'
@@ -9,13 +10,14 @@ async function copyText(text:string){
   const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw Error('Trình duyệt chưa cho phép sao chép. Hãy chọn và sao chép nội dung bằng Ctrl+C.')
 }
 export function AiEvidenceDesigner({doc,onChange,onSave}:{doc:CustomDocument;onChange:(doc:CustomDocument)=>void;onSave:(layout:EvidenceLayout)=>void}){
-  const fileInput=useRef<HTMLInputElement>(null),[notice,setNotice]=useState(''),[fileError,setFileError]=useState(''),[dragging,setDragging]=useState(false),[promptVisible,setPromptVisible]=useState(false)
+  const fileInput=useRef<HTMLInputElement>(null),[fileError,setFileError]=useState(''),[dragging,setDragging]=useState(false),[promptVisible,setPromptVisible]=useState(false)
+  const setNotice=useNotification()
   const jsonText=doc.aiJson??(doc.aiLayout?JSON.stringify(doc.aiLayout,null,2):'')
   const result=useMemo(()=>{if(!jsonText.trim())return {layout:undefined,error:''};try{return {layout:parseEvidenceLayout(jsonText,doc),error:''}}catch(e){return {layout:undefined,error:e instanceof Error?e.message:'Không thể đọc JSON.'}}},[jsonText,doc.title,doc.data])
   function change(key:string,value:string){setNotice('');onChange({...doc,...(key==='title'?{title:value}:{data:{...doc.data,[key]:value}}),aiJson:jsonText,aiLayout:undefined})}
   function json(value:string){setFileError('');setNotice('');onChange({...doc,aiJson:value,aiLayout:undefined})}
   async function read(file?:File){if(!file)return;try{if(!file.name.toLowerCase().endsWith('.json'))throw Error('Chọn tệp có đuôi .json.');if(file.size>200000)throw Error('Tệp JSON vượt giới hạn 200 KB.');json(await file.text())}catch(e){setFileError(e instanceof Error?e.message:'Không đọc được tệp. Nội dung đang nhập vẫn được giữ lại.')}}
-  async function copy(value:string,message:string){try{await copyText(value);setNotice(message)}catch(e){setNotice(e instanceof Error?e.message:'Không sao chép được.');setPromptVisible(true)}}
+  async function copy(value:string,message:string){try{await copyText(value);setNotice(message)}catch(e){setNotice(e instanceof Error?e.message:'Không sao chép được.','error');setPromptVisible(true)}}
   const complete=!!(doc.title.trim()&&doc.data.documentType?.trim()&&doc.data.source?.trim()&&doc.data.body?.trim())
   const error=fileError||result.error
   return <section className="ai-designer" aria-label="AI Evidence Designer">
@@ -41,6 +43,5 @@ export function AiEvidenceDesigner({doc,onChange,onSave}:{doc:CustomDocument;onC
     {error&&<div className="ai-import-error" role="alert"><p>{error}</p><button onClick={()=>copy(`Hãy sửa JSON theo schema SCAM SHIFT trong prompt trước. Giữ nguyên dữ liệu gốc. Lỗi kiểm tra:\n${error}\nJSON đã gửi:\n${doc.aiJson||''}`,'Đã sao chép lỗi để gửi AI sửa JSON.')}>Sao chép thông báo lỗi</button></div>}
     {result.layout&&!fileError&&<section className="ai-preview"><h3>Xem trước giao diện</h3><DynamicEvidence input={doc} layout={result.layout}/></section>}
     <button className="primary" disabled={!result.layout||!!fileError} onClick={()=>{onSave(result.layout!);setNotice('Đã lưu bằng chứng và màn chơi trong kho.')}}>Lưu bằng chứng</button>
-    {notice&&<p className="ai-designer-notice" role="status">{notice}</p>}
   </section>
 }

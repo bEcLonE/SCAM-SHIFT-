@@ -3,9 +3,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import ts from '../node_modules/typescript/lib/typescript.js'
 const compiled=ts.transpileModule(readFileSync(new URL('../peer-review-data.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
-const {newReview,reviewTotal,reviewComplete,parseReviews,saveReviewInList}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'))
+const {newReview,reviewTotal,reviewComplete,parseReviews,saveReviewInList,reviewCriteria}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'))
 test('rubric uses the six requested weights and does not count unanswered criteria',()=>{
-  assert.equal(reviewTotal([3,0,3,4,2,0]),42)
+  assert.deepEqual(reviewCriteria.map(c=>c.weight),[15,25,25,20,10,5])
+  reviewCriteria.forEach((criterion,index)=>{
+    const ratings=Array(6).fill(0);ratings[index]=5
+    assert.equal(reviewTotal(ratings),criterion.weight)
+  })
+  assert.equal(reviewTotal([3,0,3,4,2,0]),44)
   assert.equal(reviewTotal([5,5,5,5,5,5]),100)
   assert.equal(reviewTotal([1,1,1,1,1,1]),20)
 })

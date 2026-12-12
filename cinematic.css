@@ -539,6 +539,22 @@ button.primary:disabled{opacity:.42}
  .evidence-toast{animation:evidence-toast-enter .23s ease-out both,evidence-toast-exit .3s ease-in 1.9s forwards}
  .evidence-toast::after{animation:button-shine .85s ease-out both}
 }
+.evidence-toast.status-toast{
+  pointer-events:auto;grid-template-columns:auto minmax(0,1fr) auto;z-index:1000;
+  max-height:calc(100dvh - 1.2rem);overflow:auto;
+  animation:evidence-toast-enter .23s ease-out both;
+}
+.status-toast .evidence-toast-copy small{font-size:.95rem;line-height:1.45;white-space:pre-line}
+.status-toast .status-toast-close{
+  display:grid;place-items:center;align-self:start;width:1.85rem;height:1.85rem;
+  min-width:0;min-height:0;padding:.25rem;border:0;background:transparent;color:#c5d6df;
+}
+.status-toast-close .ui-icon{width:1rem;height:1rem}
+.status-toast-close:hover{background:#ffffff15;color:#fff}
+.status-toast.is-error{border-color:#bd8a69;border-left-color:#efb287}
+.status-toast.is-error .evidence-toast-icon{color:#efb287;border-color:#bd8a69}
+.status-toast.is-error .evidence-toast-icon>span{background:#efb287}
+@media(prefers-reduced-motion:reduce){.evidence-toast.status-toast{animation:none}}
 
 /* Keep the gold base consistent across pointer states so the hover can interpolate. */
 button.primary{
@@ -596,7 +612,6 @@ button.primary:active:not(:disabled){background-color:#edc37b}
 .case-report.interstitial{width:min(100%,1100px);max-width:none;padding:clamp(1rem,4vw,2.75rem) clamp(.75rem,3vw,2rem) 3rem}
 .report-file{padding:clamp(.85rem,3vw,1.8rem);border:1px solid #354653;border-radius:12px;background:#16212b;color:#eaf0f4}
 .aar .report-file .report-paper{padding:0 0 1rem;border:0;border-bottom:1px solid #354653;border-radius:0;background:none}
-.report-file .unlock-notice{margin-top:1rem}
 .report-file .aar-claims{padding-top:.85rem;border-top:1px solid #354653}
 .claim-report-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.7rem}
 .claim-report-heading h2{margin:0}
@@ -787,4 +802,23 @@ button.primary:active:not(:disabled){background-color:#edc37b}
  .notebook .claim-bubble,.desk-content-ready .notebook .claim-bubble{
    animation:claim-paper-settle .16s cubic-bezier(.18,.68,.38,1);
  }
+}
+
+/* Shared header proportions: logo, sound and account. */
+.top{--header-control-size:42px}
+.top .wordmark{display:inline-flex;align-items:center;font-size:22px;line-height:1;letter-spacing:.08em;flex-shrink:0}
+.top .wordmark .mark{width:var(--header-control-size);height:var(--header-control-size);flex-shrink:0;margin-right:9px;font-size:25px;letter-spacing:0;border-radius:9px}
+.top .wordmark b{margin-left:.32em}
+.top .top-caption{font-size:12px;line-height:1.4}
+.top .top-actions{align-items:center;gap:10px;flex-wrap:nowrap}
+.top .audio-controls>summary{width:var(--header-control-size);height:var(--header-control-size);padding:0;border-radius:9px}
+.top .audio-controls>summary .ui-icon{width:23px;height:23px}
+.top .top-actions>button{min-height:var(--header-control-size);display:inline-flex;align-items:center;justify-content:center}
+.top:has(.audio-controls[open]){z-index:90}
+@media(max-width:600px){
+ .top{--header-control-size:36px}
+ .top .wordmark{font-size:16px;letter-spacing:.05em}
+ .top .wordmark .mark{font-size:22px;margin-right:6px}
+ .top .top-actions{gap:6px}
+ .top .audio-controls>summary .ui-icon{width:21px;height:21px}
 }

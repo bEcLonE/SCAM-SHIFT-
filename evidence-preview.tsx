@@ -7,6 +7,7 @@ import { artifacts, hospitalLookup, hospitalVoucher, verificationTopics } from '
 import type { Artifact } from './evidence-artifacts'
 import { Icon } from './presentation'
 import { artifactFor } from './tool-templates'
+import { CustomEvidenceTemplate } from './custom-evidence-template'
 
 type CollectedGroup = {id:string;title?:string;items:string[]}
 const collectedGroupDefinitions = [
@@ -80,9 +81,9 @@ function VerificationTopics({questions,responseLabel,media=false}:{questions:Ver
   </section>
 }
 
-function DonationPattern() {
+function DonationPattern({label='Mã QR quyên góp'}:{label?:string}) {
   const cells=Array.from({length:441},(_,i)=>[i%21,Math.floor(i/21)])
-  return <svg viewBox="-2 -2 25 25" role="img" aria-label="Mã QR quyên góp" shapeRendering="crispEdges">
+  return <svg viewBox="-2 -2 25 25" role="img" aria-label={label} shapeRendering="crispEdges">
     <path fill="white" d="M-2-2h25v25H-2z"/>
     {cells.map(([x,y],i)=>{
       if ((x<8 && (y<8 || y>12)) || (x>12 && y<8) || (x>=8 && x<=12 && y>=8 && y<=12)) return null
@@ -250,7 +251,7 @@ export function EvidencePreview({doc,label='Phóng to chi tiết',onOpen,isNew=f
     {open && <dialog ref={dialog} className="level-document-dialog artifact-dialog" onClose={()=>setOpen(false)} aria-label={doc.title}>
       <header className="document-dialog-heading"><h2>{doc.title}</h2><button onClick={()=>dialog.current?.close()} aria-label="Đóng chi tiết" autoFocus>×</button></header>
       {collected && !doc.custom && <div role="status" className="artifact-collected">Đã thu thập bằng chứng · {doc.id}</div>}
-      {(doc.id!=='L5-M01' || !questions) && (doc.custom?.designMode==='ai' ? (doc.custom.aiLayout ? <DynamicEvidence input={doc.custom} layout={doc.custom.aiLayout}/> : <p>Chưa lưu giao diện AI hợp lệ.</p>) : doc.custom ? <ArtifactBody doc={{...doc,id:`CUSTOM-${doc.id}`}} artifact={artifactFor(doc.custom)} onVerify={()=>{}}/> : artifact ? <ArtifactBody doc={doc} artifact={artifact} onVerify={()=>{if(isNew) onOpen?.()}}/> : <p>{doc.text}</p>)}
+      {(doc.id!=='L5-M01' || !questions) && (doc.custom?.designMode==='ai' ? (doc.custom.aiLayout ? <DynamicEvidence input={doc.custom} layout={doc.custom.aiLayout}/> : <p>Chưa lưu giao diện AI hợp lệ.</p>) : doc.custom ? <CustomEvidenceTemplate doc={doc.custom} qr={<DonationPattern label="Mã QR mô phỏng"/>} fallback={<ArtifactBody doc={{...doc,id:`CUSTOM-${doc.id}`}} artifact={artifactFor(doc.custom)} onVerify={()=>{}}/>}/> : artifact ? <ArtifactBody doc={doc} artifact={artifact} onVerify={()=>{if(isNew) onOpen?.()}}/> : <p>{doc.text}</p>)}
       {questions && <VerificationTopics questions={questions} media={doc.id==='L5-M01'} responseLabel={
         doc.id==='L5-M01'?'Kết quả truy xuất':doc.id==='L5-C01'?'Phản hồi từ Ban Cứu trợ':
         doc.id==='L2-C01'?'Phản hồi từ bộ phận Nhân sự':'Phản hồi từ nhân viên hỗ trợ'}/>}
