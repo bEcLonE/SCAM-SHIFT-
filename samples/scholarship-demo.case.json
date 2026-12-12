@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "SAMPLE-SCHOLARSHIP-001",
+  "version": 1,
+  "updatedAt": "2026-12-11T00:00:00.000Z",
+  "title": "Học bổng bất ngờ",
+  "author": "Mẫu SCAM SHIFT",
+  "topic": "Kiểm chứng thông báo học bổng",
+  "reporter": "Minh An",
+  "report": "Tôi nhận được một email thông báo học bổng và yêu cầu chuyển phí xác minh. Tôi muốn biết có nên chuyển tiền không.",
+  "request": "Kiểm tra nguồn thông báo và tài khoản nhận phí.",
+  "reference": "Tình huống mô phỏng để thử công cụ điều tra.",
+  "claims": [
+    {
+      "id": "CLAIM-01",
+      "text": "Nhà trường yêu cầu chuyển phí xác minh học bổng.",
+      "answer": "REFUTED",
+      "sets": [["E01", "E02"], ["E01", "E05"]],
+      "explanation": "Yêu cầu thu phí trong email mâu thuẫn với kênh thông tin của trường."
+    }
+  ],
+  "documents": [
+    {"id":"E01","templateType":"email","title":"Thư mời nhận học bổng","data":{"sender":"hocbong@support.example","subject":"Thông báo học bổng","body":"Bạn đã nhận học bổng. Hãy chuyển 500.000 đồng để xác minh hồ sơ."}},
+    {"id":"E02","templateType":"email","title":"Email từ phòng sinh viên","data":{"sender":"sinhvien@truong.example","subject":"Quy trình học bổng","body":"Nhà trường công bố danh sách và không thu phí xác minh qua tài khoản cá nhân."}},
+    {"id":"E03","templateType":"chat","title":"Trao đổi nhóm lớp","data":{"participants":"Nhóm lớp"},"messages":[{"sender":"An","time":"09:00","body":"Mọi người có nhận được email học bổng không?"},{"sender":"Vy","time":"09:02","body":"Mình sẽ đối chiếu với cổng thông tin trước."}]},
+    {"id":"E04","templateType":"directory","title":"Liên hệ phòng sinh viên","data":{"contact":"Phòng công tác sinh viên","organization":"Trường Đại học Mẫu","phone":"028 0000 0000","body":"Chỉ xác nhận học bổng qua kênh trường."}},
+    {"id":"E05","templateType":"browser","title":"Trang học bổng","data":{"address":"hocbong.truong.example","heading":"Danh sách học bổng","body":"Danh sách học bổng được công bố tại đây. Không có yêu cầu nộp phí."}},
+    {"id":"E06","templateType":"transaction","title":"Người nhận khoản phí","data":{"bank":"Ngân hàng Mẫu","owner":"NGUYEN VAN A","account":"DEMO-0006","amount":"500.000 đồng","body":"Phí xác minh học bổng"}}
+  ],
+  "verdict": "DENY",
+  "conclusion": "Thông báo và tài khoản nhận phí không khớp nguồn công bố.",
+  "guidance": "Tự tra cứu kênh chính thức và không chuyển phí cho tài khoản chưa được xác minh."
+}

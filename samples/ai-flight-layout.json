@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "root": {
+    "type": "column",
+    "style": {
+      "background": "#f5efdf",
+      "color": "#263642",
+      "padding": 24,
+      "gap": 20,
+      "radius": 10
+    },
+    "children": [
+      {
+        "type": "row",
+        "style": {
+          "background": "#193a4c",
+          "color": "#fff4d9",
+          "padding": 20,
+          "radius": 8,
+          "gap": 16
+        },
+        "children": [
+          {
+            "type": "icon",
+            "icon": "plane",
+            "style": {
+              "fontSize": 36
+            }
+          },
+          {
+            "type": "column",
+            "style": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "type": "heading",
+                "ref": "source",
+                "style": {
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "text",
+                "ref": "documentType",
+                "style": {
+                  "fontSize": 16
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "ref": "title",
+        "style": {
+          "fontSize": 24
+        }
+      },
+      {
+        "type": "field",
+        "ref": "body.001",
+        "style": {
+          "fontSize": 20
+        }
+      },
+      {
+        "type": "divider",
+        "style": {
+          "color": "#897855"
+        }
+      },
+      {
+        "type": "grid",
+        "style": {
+          "columns": 2,
+          "gap": 20
+        },
+        "children": [
+          {
+            "type": "field",
+            "ref": "body.002",
+            "style": {
+              "fontSize": 20
+            }
+          },
+          {
+            "type": "field",
+            "ref": "body.003",
+            "style": {
+              "fontSize": 18
+            }
+          },
+          {
+            "type": "field",
+            "ref": "body.004",
+            "style": {
+              "fontSize": 22
+            }
+          },
+          {
+            "type": "field",
+            "ref": "body.005",
+            "style": {
+              "background": "#e8cf95",
+              "color": "#29343a",
+              "padding": 16,
+              "radius": 8,
+              "fontSize": 28
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

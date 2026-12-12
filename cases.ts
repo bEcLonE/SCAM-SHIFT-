@@ -1,9 +1,10 @@
 import { chapter } from './chapter'
+import type { CustomDocument } from './custom-cases'
 export { shiftDate } from './chapter'
 export type Status = 'UNASSESSED' | 'CONFIRMED' | 'REFUTED' | 'INCONCLUSIVE'
 export type Verdict = 'APPROVE' | 'VERIFY' | 'DENY' | 'PAY_NOW' | 'ACCUSE' | 'UNVERIFIED' | 'FALSE_EVENT' | 'ACCOUNT_MISMATCH'
 export type Tool = 'phone' | 'portal' | 'directory' | 'transaction' | 'email' | 'browser' | 'call' | 'shopping' | 'document' | 'social' | 'app' | 'media' | 'qr'
-export type Evidence = { id: string; title: string; text: string; tool?:Tool; summary?:string; stampText?:string }
+export type Evidence = { id: string; title: string; text: string; tool?:Tool; summary?:string; stampText?:string; custom?:CustomDocument }
 type Claim = { text: string; status: Status; sources: string[] }
 export type Case = {
   title: string; topic: string; level: number; name: string; age: number; job: string; time: string

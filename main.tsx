@@ -1,3 +1,4 @@
+import { PeerReview } from './peer-review'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { shiftDate, cases, practice as practiceCase } from './cases'
@@ -13,12 +14,14 @@ import type { Finding, Submission } from './scoring'
 import { CaseArchive } from './archive'
 import { AnimatedProgress, CaseLoading, CountUp, EvidenceToast, Icon, Portrait, RankMedal, SystemStatus, TerminalDialog, Workstation } from './presentation'
 import { useGameAudio } from './game-audio'
+import { CustomMode } from './custom-mode'
+import { FeatureBoard } from './feature-board'
 import { caseCode as code, changeEntry, freshDraft, loadProgress, needsChapterConsent, progressKey, rank, unlocked } from './progression'
 import type { Draft } from './progression'
 import './style.css'
 import './cinematic.css'
 
-type Screen = 'menu' | 'archive' | 'archive-report' | 'desk' | 'report' | 'summary'
+type Screen = 'menu' | 'feature-board' | 'archive' | 'archive-report' | 'desk' | 'report' | 'summary' | 'custom-create' | 'custom-library' | 'peer-review'
 const practiceIndex = cases.length
 const scenarios = [...cases,practiceCase]
 const initial = ['Email thu bổ sung và phiếu đính kèm','Bài tuyển dụng và hợp đồng CTV','Cuộc gọi và SMS cập nhật','Cuộc gọi video và bản nháp viện phí','Bài kêu gọi cứu trợ','Tin nhắn về giờ mở cửa']
@@ -36,13 +39,18 @@ function App() {
   const [tool,setTool] = useState<Tool|null>(null)
   const [overlay,setOverlay] = useState<'rules'|'pause'|'submit'|'chapter'|null>(null)
   const [storageFailed,setStorageFailed] = useState(false)
+  const [menuNotice,setMenuNotice] = useState(false)
+  const [boardIntro,setBoardIntro] = useState(false)
+  const [boardCurtain,setBoardCurtain] = useState(false)
+  const boardFadeTimer=useRef<number|null>(null)
+  const boardEndTimer=useRef<number|null>(null)
   const [instance,setInstance] = useState(0)
   const [caseIntro,setCaseIntro] = useState<number|null>(null)
   const [revealingDesk,setRevealingDesk] = useState(false)
   const revealDesk=useCallback(()=>setRevealingDesk(true),[])
   const dismissCaseIntro=useCallback(()=>setCaseIntro(null),[])
   const [toast,setToast] = useState<{id:string;title:string}|null>(null)
-  const investigationMusic = screen === 'archive' || (screen === 'desk' && caseIntro === null)
+  const investigationMusic = screen === 'feature-board' || screen === 'archive' || (screen === 'desk' && caseIntro === null)
   const audio = useGameAudio(screen === 'menu' ? 'menu' : investigationMusic ? 'investigation' : null)
   const toolScroll = useRef<HTMLDivElement>(null)
   const toolPositions = useRef<Partial<Record<Tool,number>>>({})
@@ -72,7 +80,19 @@ function App() {
   },[progress,chapterConsent])
 
   function start() { setPractice(null); if (chapterConsent) setOverlay('chapter'); else {setOverlay(null);setScreen('archive')} }
-  function menu() { setPractice(null);setOverlay(null);setCaseIntro(null);setScreen('menu');window.scrollTo(0,0) }
+  function clearBoardTimers() { if(boardFadeTimer.current!==null)window.clearTimeout(boardFadeTimer.current);if(boardEndTimer.current!==null)window.clearTimeout(boardEndTimer.current);boardFadeTimer.current=null;boardEndTimer.current=null }
+  function finishBoardIntro() { clearBoardTimers();setBoardIntro(false);setBoardCurtain(false);setScreen('feature-board') }
+  function menu() { clearBoardTimers();setPractice(null);setOverlay(null);setCaseIntro(null);setMenuNotice(false);setBoardIntro(false);setBoardCurtain(false);setScreen('menu');window.scrollTo(0,0) }
+  function board() { clearBoardTimers();setPractice(null);setOverlay(null);setCaseIntro(null);setMenuNotice(false);setBoardIntro(false);setBoardCurtain(false);setScreen('feature-board');window.scrollTo(0,0) }
+  function enterBoard() {
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){board();return}
+    clearBoardTimers();setBoardCurtain(true)
+    boardFadeTimer.current=window.setTimeout(()=>{
+      setPractice(null);setOverlay(null);setCaseIntro(null);setMenuNotice(false)
+      setBoardIntro(true);setScreen('feature-board');setBoardCurtain(false);window.scrollTo(0,0)
+      boardEndTimer.current=window.setTimeout(finishBoardIntro,3000)
+    },190)
+  }
   function desk(next:Draft,isPractice = false) {
     audio.play('boot')
     audio.play('scan',.36)
@@ -155,6 +175,7 @@ function App() {
     <header className="top"><button type="button" className="wordmark" onClick={menu} aria-label="SCAM SHIFT – Về menu chính"><span className="mark">S</span>CAM <b>SHIFT</b></button>
       <span className="top-caption">TRUNG TÂM HỖ TRỢ AN TOÀN SỐ</span>
       <div className="top-actions">
+          {screen === 'feature-board' && <button disabled={boardIntro} onClick={menu}>← Menu chính</button>}
         {screen === 'desk' && <><button onClick={() => setOverlay('rules')}>Sổ tay</button><button onClick={() => setOverlay('pause')}>Tạm dừng</button></>}
         {audio.controls}
       </div>
@@ -168,12 +189,19 @@ function App() {
         <p>Nhiệm vụ của bạn là kiểm tra thông tin, xác minh lời khai và đưa ra quyết định trước khi họ thực hiện những hành động có thể gây nguy hiểm.</p>
         <p>Không phải mọi điều đáng ngờ đều là lừa đảo. Không phải mọi thông tin chính xác đều đáng tin cậy.</p>
         <p>Hãy điều tra cẩn thận. Mỗi quyết định đều có hệ quả.</p>
-        <div className="toolbar"><button className="primary hero-start" onClick={start}><Icon name="play"/>Bắt đầu</button>
+        <div className="toolbar"><button className="primary hero-start" onClick={enterBoard}><Icon name="play"/>Bắt đầu</button>
           <button onClick={beginPractice}><Icon name="document"/>Hướng dẫn</button></div>
       </section>
     </main>}
+    {screen === 'feature-board' && <FeatureBoard intro={boardIntro} onIntroFinished={finishBoardIntro} onBack={menu} onCases={start}
+      onCreate={()=>{setScreen('custom-create');window.scrollTo(0,0)}}
+      onLibrary={()=>{setScreen('custom-library');window.scrollTo(0,0)}}
+      onReview={()=>{setScreen('peer-review');window.scrollTo(0,0)}} onGuide={beginPractice} reviewNotice={menuNotice}/>}
+    <div className={`board-fade-curtain${boardCurtain?' dark':''}`} aria-hidden="true"/>
+    {(screen === 'custom-create' || screen === 'custom-library') && <CustomMode key={screen} initialView={screen === 'custom-create' ? 'editor' : 'library'} onBack={board}/>}
 
-    {screen === 'archive' && <CaseArchive progress={progress} recentlyUnlocked={justUnlocked} onOpen={openCase} onMenu={menu}
+    {screen === 'peer-review' && <PeerReview onBack={board}/>}
+    {screen === 'archive' && <CaseArchive progress={progress} recentlyUnlocked={justUnlocked} onOpen={openCase} onMenu={board}
       onReport={target=>{setArchivedCase(target);setScreen('archive-report');window.scrollTo(0,0)}}/>}
     {screen === 'desk' && session && <main className={caseIntro===null || revealingDesk ? 'work desk-content-ready' : 'work'}>
       {practice ? <div className="shift-bar lesson-bar">

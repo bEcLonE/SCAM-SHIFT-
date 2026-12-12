@@ -1,5 +1,17 @@
 # SCAM SHIFT v0.3
 
+## Tạo màn chơi cá nhân
+
+Từ menu, chọn **Tạo màn chơi** để mở ngay biểu mẫu màn mới. Chọn **Kho màn chơi thử** để chơi các màn đã tạo, mở bản nháp để sửa, tạo từ mẫu hoặc nhập `.case.json` do người khác chia sẻ. Dữ liệu cá nhân lưu riêng trong LocalStorage (`scam-shift.custom-cases.v1`) và không tham gia tiến trình năm màn Chapter 01.
+
+Quy trình gồm Bối cảnh → Lời khẳng định → Bằng chứng → Kết luận & chấm điểm → Kiểm tra & chơi thử. Biểu mẫu bằng chứng thay đổi theo loại công cụ; nút Xem trước và màn chơi dùng cùng component. Tài liệu cùng loại nằm trong một công cụ, mỗi tài liệu vẫn có ID riêng. Chỉ tài liệu người chơi đã mở mới có thể chọn làm căn cứ. Màn tự tạo chấm 20 điểm quyết định, 50 điểm kiểm chứng và 30 điểm điều tra; cho phép nhiều phương án căn cứ hợp lệ.
+
+File xuất chỉ chứa dữ liệu kịch bản và `schemaVersion: 1`, không chứa HTML/CSS hoặc kết quả chơi thử. Khi nhập trùng ID màn, hệ thống tạo ID màn mới. Bộ kiểm tra cấu trúc không xác minh độ đúng của thông tin do tác giả nhập. Chức năng Đánh giá chéo hiện hiển thị trạng thái đang phát triển.
+
+Mẫu kiểm thử có tại `samples/scholarship-demo.case.json`: hai email, một chat, một danh bạ, một website và một giao dịch.
+
+Các module mới: `custom-cases.ts` (schema, lưu trữ, kiểm tra, chấm điểm), `tool-templates.tsx` (giao diện công cụ dùng chung), `custom-mode.tsx` (kho màn, biểu mẫu, chơi thử và báo cáo), `custom-mode.css` (bố cục). Chạy `pnpm test` và `pnpm build` trong môi trường đã cài dependencies; có thể gọi `node --test tests/custom-cases.test.mjs` và `node node_modules/vite/bin/vite.js build` trực tiếp.
+
 **[Chơi SCAM SHIFT trực tiếp trên GitHub Pages](https://beclone.github.io/SCAM_SHIFT-/)**
 
 Trò chơi điều tra an toàn số bằng tiếng Việt. Chapter 01 gồm Tuition Notice, Dream Job, Identity Update, Familiar Stranger và Viral Illusion, một vụ luyện tập riêng và báo cáo nghiệp vụ sau mỗi quyết định. Nội dung và ứng dụng trong game đều dùng dữ liệu hư cấu.
@@ -25,6 +37,8 @@ pnpm run build
 Để sửa và xem thay đổi trực tiếp, chạy `pnpm dev`.
 
 ## Chơi và tính điểm
+
+Màn tự tạo nằm trong **Kho màn chơi thử**. Bước 04 cho phép người tạo viết các phương án xử lý theo yêu cầu hỗ trợ và đánh dấu đáp án phù hợp. Khi chơi thử, tài liệu mở trong hộp thoại giống bản xem trước; các tài liệu cùng loại nằm chung một tab. Sổ tay và báo cáo dùng bố cục của màn chính. Điểm màn tự tạo gồm cách xử lý 20, kiểm chứng 50 và điều tra 30; file `.case.json` lưu dữ liệu để nhập lại trên máy khác.
 
 Chọn **Hướng dẫn** để thực hành trọn một lượt với hồ sơ thư viện, hoặc chọn **Bắt đầu** để vào ca trực. Mỗi tài liệu đã đọc sẽ xuất hiện trong sổ tay. Đánh giá từng lời khai, chọn một hoặc nhiều tài liệu, nhận định được ghi tự động, sau đó chọn quyết định. Kết luận với dữ liệu còn thiếu cần một lần xác nhận trước khi nộp.
 

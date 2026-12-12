@@ -73,6 +73,6 @@ export function CaseArchive({progress,onOpen,onReport,onMenu,recentlyUnlocked}:{
       </li>
       })}</ol>
     </section>
-    <button onClick={onMenu}>Về menu chính</button>
+    <button onClick={onMenu}>← Bảng hồ sơ</button>
   </main>
 }

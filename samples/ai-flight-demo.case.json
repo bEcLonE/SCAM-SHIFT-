@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "scam-shift-ai-flight-demo",
+  "version": 1,
+  "updatedAt": "2026-12-11T00:00:00.000Z",
+  "title": "Đối chiếu lịch trình công tác",
+  "author": "Mẫu SCAM SHIFT",
+  "topic": "Kiểm tra lịch trình",
+  "reporter": "Nhân vật mô phỏng",
+  "report": "Tôi nhận được vé máy bay và thông báo lịch công tác. Tôi muốn đối chiếu các thông tin.",
+  "request": "Đối chiếu chặng bay và giờ khởi hành giữa hai tài liệu.",
+  "reference": "Tình huống mô phỏng để thử công cụ điều tra.",
+  "claims": [
+    {
+      "id": "C01",
+      "text": "Chặng bay và giờ khởi hành trên vé khớp thông báo lịch công tác.",
+      "answer": "CONFIRMED",
+      "sets": [
+        [
+          "E01",
+          "E02"
+        ]
+      ],
+      "explanation": "Đối chiếu hai tài liệu: cùng chặng TP.HCM – Hà Nội và giờ khởi hành 14:30."
+    }
+  ],
+  "documents": [
+    {
+      "id": "E01",
+      "templateType": "document",
+      "designMode": "ai",
+      "title": "Lịch trình công tác",
+      "data": {
+        "documentType": "Vé máy bay điện tử",
+        "source": "Skyline Airways",
+        "body": "Hành khách: Trần Quốc Bảo\nChặng bay: TP.HCM – Hà Nội\nNgày: 25/11/2026\nGiờ khởi hành: 14:30\nSố ghế: 12A",
+        "designRequest": "Giao diện giống vé máy bay điện tử, chuyên nghiệp và dễ đọc."
+      },
+      "aiLayout": {
+        "version": 1,
+        "root": {
+          "type": "column",
+          "style": {
+            "background": "#f5efdf",
+            "color": "#263642",
+            "padding": 24,
+            "gap": 20,
+            "radius": 10
+          },
+          "children": [
+            {
+              "type": "row",
+              "style": {
+                "background": "#193a4c",
+                "color": "#fff4d9",
+                "padding": 20,
+                "radius": 8,
+                "gap": 16
+              },
+              "children": [
+                {
+                  "type": "icon",
+                  "icon": "plane",
+                  "style": {
+                    "fontSize": 36
+                  }
+                },
+                {
+                  "type": "column",
+                  "style": {
+                    "gap": 4
+                  },
+                  "children": [
+                    {
+                      "type": "heading",
+                      "ref": "source",
+                      "style": {
+                        "fontSize": 28
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "ref": "documentType",
+                      "style": {
+                        "fontSize": 16
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "ref": "title",
+              "style": {
+                "fontSize": 24
+              }
+            },
+            {
+              "type": "field",
+              "ref": "body.001",
+              "style": {
+                "fontSize": 20
+              }
+            },
+            {
+              "type": "divider",
+              "style": {
+                "color": "#897855"
+              }
+            },
+            {
+              "type": "grid",
+              "style": {
+                "columns": 2,
+                "gap": 20
+              },
+              "children": [
+                {
+                  "type": "field",
+                  "ref": "body.002",
+                  "style": {
+                    "fontSize": 20
+                  }
+                },
+                {
+                  "type": "field",
+                  "ref": "body.003",
+                  "style": {
+                    "fontSize": 18
+                  }
+                },
+                {
+                  "type": "field",
+                  "ref": "body.004",
+                  "style": {
+                    "fontSize": 22
+                  }
+                },
+                {
+                  "type": "field",
+                  "ref": "body.005",
+                  "style": {
+                    "background": "#e8cf95",
+                    "color": "#29343a",
+                    "padding": 16,
+                    "radius": 8,
+                    "fontSize": 28
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "aiJson": "{\n  \"version\": 1,\n  \"root\": {\n    \"type\": \"column\",\n    \"style\": {\n      \"background\": \"#f5efdf\",\n      \"color\": \"#263642\",\n      \"padding\": 24,\n      \"gap\": 20,\n      \"radius\": 10\n    },\n    \"children\": [\n      {\n        \"type\": \"row\",\n        \"style\": {\n          \"background\": \"#193a4c\",\n          \"color\": \"#fff4d9\",\n          \"padding\": 20,\n          \"radius\": 8,\n          \"gap\": 16\n        },\n        \"children\": [\n          {\n            \"type\": \"icon\",\n            \"icon\": \"plane\",\n            \"style\": {\n              \"fontSize\": 36\n            }\n          },\n          {\n            \"type\": \"column\",\n            \"style\": {\n              \"gap\": 4\n            },\n            \"children\": [\n              {\n                \"type\": \"heading\",\n                \"ref\": \"source\",\n                \"style\": {\n                  \"fontSize\": 28\n                }\n              },\n              {\n                \"type\": \"text\",\n                \"ref\": \"documentType\",\n                \"style\": {\n                  \"fontSize\": 16\n                }\n              }\n            ]\n          }\n        ]\n      },\n      {\n        \"type\": \"heading\",\n        \"ref\": \"title\",\n        \"style\": {\n          \"fontSize\": 24\n        }\n      },\n      {\n        \"type\": \"field\",\n        \"ref\": \"body.001\",\n        \"style\": {\n          \"fontSize\": 20\n        }\n      },\n      {\n        \"type\": \"divider\",\n        \"style\": {\n          \"color\": \"#897855\"\n        }\n      },\n      {\n        \"type\": \"grid\",\n        \"style\": {\n          \"columns\": 2,\n          \"gap\": 20\n        },\n        \"children\": [\n          {\n            \"type\": \"field\",\n            \"ref\": \"body.002\",\n            \"style\": {\n              \"fontSize\": 20\n            }\n          },\n          {\n            \"type\": \"field\",\n            \"ref\": \"body.003\",\n            \"style\": {\n              \"fontSize\": 18\n            }\n          },\n          {\n            \"type\": \"field\",\n            \"ref\": \"body.004\",\n            \"style\": {\n              \"fontSize\": 22\n            }\n          },\n          {\n            \"type\": \"field\",\n            \"ref\": \"body.005\",\n            \"style\": {\n              \"background\": \"#e8cf95\",\n              \"color\": \"#29343a\",\n              \"padding\": 16,\n              \"radius\": 8,\n              \"fontSize\": 28\n            }\n          }\n        ]\n      }\n    ]\n  }\n}"
+    },
+    {
+      "id": "E02",
+      "templateType": "email",
+      "title": "Thông báo lịch công tác",
+      "data": {
+        "sender": "dieuphoi@skyline.example",
+        "subject": "Lịch trình ngày 25/11/2026",
+        "body": "Lịch công tác của Trần Quốc Bảo: TP.HCM – Hà Nội, ngày 25/11/2026, khởi hành lúc 14:30."
+      }
+    }
+  ],
+  "verdict": "VERIFY",
+  "conclusion": "Hai tài liệu ghi cùng chặng bay và giờ khởi hành.",
+  "guidance": "Đối chiếu thông tin với đơn vị tổ chức qua kênh liên hệ chính thức trước khi sử dụng.",
+  "decisionOptions": [
+    {
+      "id": "MATCH",
+      "text": "Ghi nhận thông tin lịch trình khớp nhau"
+    },
+    {
+      "id": "RECHECK",
+      "text": "Yêu cầu làm rõ thông tin lịch trình khác nhau"
+    }
+  ],
+  "correctDecisionId": "MATCH"
+}

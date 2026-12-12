@@ -1,3 +1,4 @@
+import { DynamicEvidence } from './ai-evidence-renderer'
 import { ReliefThumbnail } from './relief-thumbnail'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -5,6 +6,7 @@ import type { Evidence } from './cases'
 import { artifacts, hospitalLookup, hospitalVoucher, verificationTopics } from './evidence-artifacts'
 import type { Artifact } from './evidence-artifacts'
 import { Icon } from './presentation'
+import { artifactFor } from './tool-templates'
 
 type CollectedGroup = {id:string;title?:string;items:string[]}
 const collectedGroupDefinitions = [
@@ -236,7 +238,7 @@ export function EvidencePreview({doc,label='Phóng to chi tiết',onOpen,isNew=f
   const [open,setOpen] = useState(false)
   const [collected,setCollected] = useState(false)
   const artifact = artifacts[doc.id]
-  const verifies = ['L4-B01','L5-B04','L5-M02'].includes(doc.id) || !!questions || (artifact && 'verification' in artifact && !!artifact.verification)
+  const verifies = !doc.custom && (['L4-B01','L5-B04','L5-M02'].includes(doc.id) || !!questions || (artifact && 'verification' in artifact && !!artifact.verification))
   useEffect(()=>{
     if (open && !dialog.current?.open) dialog.current?.showModal()
   },[open])
@@ -247,8 +249,8 @@ export function EvidencePreview({doc,label='Phóng to chi tiết',onOpen,isNew=f
     </button>
     {open && <dialog ref={dialog} className="level-document-dialog artifact-dialog" onClose={()=>setOpen(false)} aria-label={doc.title}>
       <header className="document-dialog-heading"><h2>{doc.title}</h2><button onClick={()=>dialog.current?.close()} aria-label="Đóng chi tiết" autoFocus>×</button></header>
-      {collected && <div role="status" className="artifact-collected">Đã thu thập bằng chứng · {doc.id}</div>}
-      {(doc.id!=='L5-M01' || !questions) && (artifact ? <ArtifactBody doc={doc} artifact={artifact} onVerify={()=>{if(isNew) onOpen?.()}}/> : <p>{doc.text}</p>)}
+      {collected && !doc.custom && <div role="status" className="artifact-collected">Đã thu thập bằng chứng · {doc.id}</div>}
+      {(doc.id!=='L5-M01' || !questions) && (doc.custom?.designMode==='ai' ? (doc.custom.aiLayout ? <DynamicEvidence input={doc.custom} layout={doc.custom.aiLayout}/> : <p>Chưa lưu giao diện AI hợp lệ.</p>) : doc.custom ? <ArtifactBody doc={{...doc,id:`CUSTOM-${doc.id}`}} artifact={artifactFor(doc.custom)} onVerify={()=>{}}/> : artifact ? <ArtifactBody doc={doc} artifact={artifact} onVerify={()=>{if(isNew) onOpen?.()}}/> : <p>{doc.text}</p>)}
       {questions && <VerificationTopics questions={questions} media={doc.id==='L5-M01'} responseLabel={
         doc.id==='L5-M01'?'Kết quả truy xuất':doc.id==='L5-C01'?'Phản hồi từ Ban Cứu trợ':
         doc.id==='L2-C01'?'Phản hồi từ bộ phận Nhân sự':'Phản hồi từ nhân viên hỗ trợ'}/>}

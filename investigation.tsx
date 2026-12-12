@@ -45,9 +45,9 @@ export function sourceName(game: Case, id: string) {
 type NotebookProps = {
   game:Case; found:string[]; findings:Finding[]; active:number;
   onSelect:(i:number)=>void; onEdit:(finding:Finding)=>void;
-  tutorialStep?:number
+  tutorialStep?:number; titleOverride?:string
 }
-export function Notebook({game,found,findings,active,onSelect,onEdit,tutorialStep}:NotebookProps) {
+export function Notebook({game,found,findings,active,onSelect,onEdit,tutorialStep,titleOverride}:NotebookProps) {
   const [documents,setDocuments] = useState(false)
   const completed = findings.filter(finding => finding.status !== 'UNASSESSED').length
   const draft = findings[active]
@@ -57,7 +57,7 @@ export function Notebook({game,found,findings,active,onSelect,onEdit,tutorialSte
   }
 
   return <div className="notebook">
-    <div className="notebook-caption"><strong>{game.title.toLocaleLowerCase('en').replace(/\b[a-z]/g, letter => letter.toUpperCase())}</strong><span>{completed}/{game.claims.length} đã nhận định</span></div>
+    <div className="notebook-caption"><strong>{titleOverride ?? game.title.toLocaleLowerCase('en').replace(/\b[a-z]/g, letter => letter.toUpperCase())}</strong><span>{completed}/{game.claims.length} đã nhận định</span></div>
     <div className="claim-index" aria-label="Danh sách lời khẳng định">
       {game.claims.map((claim,i) => <button key={claim.text} aria-current={i === active ? 'step' : undefined}
         data-assessed={findings[i].status !== 'UNASSESSED'}

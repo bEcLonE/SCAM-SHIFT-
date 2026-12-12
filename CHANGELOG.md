@@ -1,5 +1,15 @@
 # Changelog
 
+## Case Creator và công cụ điều tra dùng chung (chưa phát hành)
+
+- Chuyển menu thành năm lựa chọn dọc gọn hơn; Bắt đầu điều tra mở kho hồ sơ, Tạo màn chơi mở biểu mẫu màn mới, Kho màn chơi thử mở danh sách màn đã lưu, Đánh giá chéo hiển thị trạng thái đang phát triển.
+- Thêm quy trình tạo màn năm bước, tự lưu bản nháp, tạo từ mẫu, kiểm tra dữ liệu, xuất và nhập `.case.json`.
+- Tách dữ liệu tài liệu khỏi template công cụ; xem trước và chơi thử dùng cùng component, nhóm nhiều tài liệu vào một tab công cụ và giữ ID thu thập riêng.
+- Thêm điểm riêng 20–50–30 cho màn tự tạo, báo cáo sau khi chơi và lưu kết quả theo phiên bản. Dữ liệu và điểm Chapter 01 giữ nguyên.
+- Màn tự tạo dùng ảnh nhân vật, radar, sổ tay, hộp thoại tài liệu và bố cục báo cáo sau xử lý của màn chính; người tạo tự viết phương án quyết định và chọn đáp án đúng tại bước 04.
+- Dùng lại thông báo nổi thu thập bằng chứng ở góc trái trên khi mở tài liệu mới; bỏ CSS riêng làm ô căn cứ trong sổ tay nhạt hơn màn chính.
+- Thiết kế lại kho màn dạng thẻ thư mục xanh đậm, viền vàng, bộ lọc và tìm kiếm; chỉ lưu bản mới hoặc bản sửa khi bấm Lưu hoặc Chơi thử, cập nhật theo ID để không phát sinh thẻ trùng.
+
 ## Chapter 01 – Case & Story Update
 
 - Tích hợp năm vụ theo độ khó 1–5 và đưa ma trận vào Sổ tay kiểm chứng hiện tại.
