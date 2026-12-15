@@ -1,4 +1,4 @@
-import { TerminalDialog } from './presentation'
+import { TerminalDialog } from '../ui/presentation'
 
 export function FieldGuide({onClose}:{onClose:()=>void}) {
   return <TerminalDialog label="Sổ tay hướng dẫn chơi" onDismiss={onClose}>

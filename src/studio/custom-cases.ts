@@ -1,7 +1,7 @@
-import type { Status, Verdict } from './cases'
-import type { Finding } from './scoring'
-import { validateEvidenceLayout } from './ai-evidence'
-import type { EvidenceLayout } from './ai-evidence'
+import type { Status, Verdict } from '../game/cases'
+import type { Finding } from '../game/scoring'
+import { validateEvidenceLayout } from '../evidence/ai-evidence'
+import type { EvidenceLayout } from '../evidence/ai-evidence'
 
 export const customKey = 'scam-shift.custom-cases.v1'
 export const schemaVersion = 1

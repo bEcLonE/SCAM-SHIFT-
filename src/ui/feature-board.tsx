@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import './feature-board.css'
+import '../styles/feature-board.css'
 
 type FeatureId = 'cases' | 'create' | 'library' | 'review' | 'guide'
 const captions:Record<FeatureId,{title:string;description:string}> = {

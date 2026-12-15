@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import ts from '../node_modules/typescript/lib/typescript.js'
-const compiled=ts.transpileModule(readFileSync(new URL('../peer-review-data.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
+const compiled=ts.transpileModule(readFileSync(new URL('../src/studio/peer-review-data.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
 const {newReview,reviewTotal,reviewComplete,parseReviews,saveReviewInList,reviewCriteria}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'))
 test('rubric uses the six requested weights and does not count unanswered criteria',()=>{
   assert.deepEqual(reviewCriteria.map(c=>c.weight),[15,25,25,20,10,5])

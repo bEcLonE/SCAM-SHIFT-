@@ -1,4 +1,4 @@
-import type { Account } from './auth'
+import type { Account } from '../ui/auth'
 import { parseCase, validateCase } from './custom-cases'
 import type { CustomCase } from './custom-cases'
 

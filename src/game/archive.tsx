@@ -1,9 +1,9 @@
 import { cases } from './cases'
-import { AnimatedProgress, Icon } from './presentation'
+import { AnimatedProgress, Icon } from '../ui/presentation'
 import { caseCode, rank, unlocked } from './progression'
 import type { Progress } from './progression'
 import { evaluate, formatPoints } from './scoring'
-import { DossierArt } from './dossier-art'
+import { DossierArt } from '../ui/dossier-art'
 
 const upcomingSilhouettes = [
   'M10 26l-3 3a6 6 0 0 1-8-8l10-10a6 6 0 0 1 8 0m-3 8 3-3a6 6 0 0 1 8 8L15 34a6 6 0 0 1-8 0',

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { loginWithCredentials, roleLabel } from './auth'
 import type { Account } from './auth'
-import './auth.css'
+import '../styles/auth.css'
 
 export function AccountControl({
   account,

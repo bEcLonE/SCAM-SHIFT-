@@ -1,6 +1,6 @@
 import type { Case, Tool } from './cases'
-import { EvidencePreview } from './evidence-preview'
-import { Icon } from './presentation'
+import { EvidencePreview } from '../evidence/evidence-preview'
+import { Icon } from '../ui/presentation'
 import { verificationTopics } from './evidence-artifacts'
 import { TutorialCue } from './tutorial-cue'
 

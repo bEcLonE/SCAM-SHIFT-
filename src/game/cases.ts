@@ -1,5 +1,5 @@
 import { chapter } from './chapter'
-import type { CustomDocument } from './custom-cases'
+import type { CustomDocument } from '../studio/custom-cases'
 export { shiftDate } from './chapter'
 export type Status = 'UNASSESSED' | 'CONFIRMED' | 'REFUTED' | 'INCONCLUSIVE'
 export type Verdict = 'APPROVE' | 'VERIFY' | 'DENY' | 'PAY_NOW' | 'ACCUSE' | 'UNVERIFIED' | 'FALSE_EVENT' | 'ACCOUNT_MISMATCH'

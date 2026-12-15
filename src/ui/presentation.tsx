@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import { WorkstationDrawing } from './workstation-drawing'
-import type { Case } from './cases'
+import type { Case } from '../game/cases'
 
 const icons:Record<string,string> = {
   browser:'M3 4h18v16H3z M3 8h18 M6 6h1 M9 6h1',

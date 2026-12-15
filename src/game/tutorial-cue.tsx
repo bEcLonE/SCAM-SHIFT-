@@ -1,4 +1,4 @@
-import { Icon } from './presentation'
+import { Icon } from '../ui/presentation'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 

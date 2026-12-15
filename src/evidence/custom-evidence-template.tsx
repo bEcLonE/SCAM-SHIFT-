@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { CustomDocument } from './custom-cases'
-import { Icon } from './presentation'
+import type { CustomDocument } from '../studio/custom-cases'
+import { Icon } from '../ui/presentation'
 
 function Details({rows}:{rows:[string,string | undefined][]}) {
   return <dl className="artifact-fields">{rows.map(([label,value])=>(

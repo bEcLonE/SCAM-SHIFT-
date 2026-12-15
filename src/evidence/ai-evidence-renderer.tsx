@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { evidenceAtoms, validateEvidenceLayout } from './ai-evidence'
 import type { EvidenceInput, EvidenceLayout, LayoutNode } from './ai-evidence'
-import './ai-evidence.css'
+import '../styles/ai-evidence.css'
 
 const icons={plane:'✈',document:'▤',user:'♙',clock:'◷',location:'⌖',receipt:'▥'}
 export function DynamicEvidence({input,layout}:{input:EvidenceInput;layout:EvidenceLayout}){

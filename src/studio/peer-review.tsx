@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useNotification } from './notifications'
+import { useNotification } from '../ui/notifications'
 import { approveCaseToOfficial, loadApprovedOfficialCases, removeApprovedFromOfficial } from './approved-cases'
-import type { Account } from './auth'
+import type { Account } from '../ui/auth'
 import { loadCustomCases, validateCase } from './custom-cases'
 import type { CustomCase } from './custom-cases'
 import { newReview, parseReviews, reviewComplete, reviewCriteria, reviewHistoryOf, reviewKey, reviewTotal, saveReviewInList } from './peer-review-data'
 import type { Review } from './peer-review-data'
-import './peer-review.css'
+import '../styles/peer-review.css'
 
 type ReviewCase={key:string;title:string;topic:string;version:number;revision:string;author:string;draft:boolean;raw:CustomCase}
 const levels=['Chưa đạt','Đạt một phần','Đạt cơ bản','Tốt','Rất tốt']

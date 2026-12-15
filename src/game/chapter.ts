@@ -1,4 +1,4 @@
-import data from './levels.json'
+import data from '../data/levels.json'
 import type { Case, Status, Tool, Verdict } from './cases'
 import { verificationTopics } from './evidence-artifacts'
 

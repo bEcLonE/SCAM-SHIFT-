@@ -1,9 +1,9 @@
-import { Icon } from './presentation'
-import type { CustomDocument, ToolKind } from './custom-cases'
-import { toolNames } from './custom-cases'
+import { Icon } from '../ui/presentation'
+import type { CustomDocument, ToolKind } from '../studio/custom-cases'
+import { toolNames } from '../studio/custom-cases'
 import { EvidencePreview } from './evidence-preview'
-import type { Evidence, Tool } from './cases'
-import type { Artifact } from './evidence-artifacts'
+import type { Evidence, Tool } from '../game/cases'
+import type { Artifact } from '../game/evidence-artifacts'
 
 export const toolFor = (kind:ToolKind):Tool => kind==='sms'||kind==='chat'?'phone':kind
 export const evidenceFor = (doc:CustomDocument):Evidence => ({id:doc.id,title:doc.title,text:doc.data.body||'',tool:toolFor(doc.templateType),custom:doc})

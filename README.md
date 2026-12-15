@@ -10,7 +10,7 @@ File xuất chỉ chứa dữ liệu kịch bản và `schemaVersion: 1`, không
 
 Mẫu kiểm thử có tại `samples/scholarship-demo.case.json`: hai email, một chat, một danh bạ, một website và một giao dịch.
 
-Các module mới: `custom-cases.ts` (schema, lưu trữ, kiểm tra, chấm điểm), `tool-templates.tsx` (giao diện công cụ dùng chung), `custom-mode.tsx` (kho màn, biểu mẫu, chơi thử và báo cáo), `custom-mode.css` (bố cục). Chạy `pnpm test` và `pnpm build` trong môi trường đã cài dependencies; có thể gọi `node --test tests/custom-cases.test.mjs` và `node node_modules/vite/bin/vite.js build` trực tiếp.
+Chạy `pnpm test` để kiểm thử và `pnpm build` để tạo bản phát hành.
 
 **[Chơi SCAM SHIFT trực tiếp trên GitHub Pages](https://beclone.github.io/SCAM_SHIFT-/)**
 
@@ -54,21 +54,24 @@ Mỗi hồ sơ chính thức tối đa 100 điểm. Quyết định chiếm 40 �
 
 Bộ hồ sơ mới dùng khóa trình duyệt `scam-shift.chapter01.v2`. Nếu có bản lưu của bộ hồ sơ trước hoặc v0.1–v0.3, trò chơi yêu cầu xác nhận trước khi bắt đầu bộ mới và giữ nguyên các khóa cũ. Điểm, đáp án và nhận định cũ không chuyển sang kịch bản mới.
 
-Ma trận dùng trong kiểm thử có tại [CHAPTER01.md](CHAPTER01.md). Tệp chứa đáp án cho cả năm vụ.
+Ma trận dùng trong kiểm thử có tại [CHAPTER01.md](docs/CHAPTER01.md). Tệp chứa đáp án cho cả năm vụ.
 
 Dùng cùng trình duyệt và địa chỉ để tiếp tục. `localhost`, `127.0.0.1`, cổng khác nhau và bản Sites có vùng lưu riêng. Khi tải lại, mở Case Archive và chọn **Tiếp tục** trên hồ sơ đang chơi để khôi phục sổ tay. Màn hình đang mở trong từng ứng dụng có trạng thái riêng trong phiên chơi.
 
-## Mã nguồn
+## Cấu trúc thư mục
 
-- `main.tsx` quản lý ca trực, luyện tập và lưu tiến trình.
-- `investigation.tsx` chứa sổ tay và báo cáo sau xử lý.
-- `scoring.ts` chấm điểm và mô tả tiêu chí của từng vụ.
-- `simulators.tsx` chứa các ứng dụng ngoại tuyến.
-- `levels.json` giữ nguyên dữ liệu năm vụ đã cung cấp.
-- `chapter.ts` chuyển dữ liệu JSON sang giao diện và liên kết căn cứ với lời khai.
-- `chapter-tools.tsx` hiển thị công cụ theo tài liệu của từng vụ.
-- `cases.ts` xuất bộ vụ chính và dữ liệu luyện tập.
-- `style.css` chứa giao diện menu, bàn trực và ứng dụng.
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [`src/main.tsx`](src/main.tsx) | Điểm khởi động ứng dụng và điều hướng. |
+| [`src/game/`](src/game/) | Hồ sơ vụ việc, bài luyện tập, sổ tay, tính điểm và tiến trình. |
+| [`src/studio/`](src/studio/) | Tạo màn, chơi thử, phê duyệt và đánh giá chéo. |
+| [`src/evidence/`](src/evidence/) | Mẫu bằng chứng, cửa sổ xem trước và trình thiết kế bằng chứng AI. |
+| [`src/ui/`](src/ui/) | Giao diện dùng chung, đăng nhập, âm thanh và thông báo. |
+| [`src/styles/`](src/styles/) | CSS của ứng dụng. |
+| [`src/data/`](src/data/) | Dữ liệu kịch bản năm vụ chính. |
+| [`public/`](public/) | Tệp âm thanh phục vụ khi chạy game. |
+| [`samples/`](samples/) và [`tests/`](tests/) | Dữ liệu mẫu và kiểm thử tự động. |
+| [`docs/`](docs/) | Tài liệu kịch bản và tư liệu minh họa. |
 
 Bản Sites đang sử dụng vẫn là v0.1. Bản v0.3 nằm trong workspace. Bản sao mã nguồn và build v0.1 được giữ tại `.site-publish/v0.1`.
 

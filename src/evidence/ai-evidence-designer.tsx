@@ -1,6 +1,6 @@
-import { useNotification } from './notifications'
+import { useNotification } from '../ui/notifications'
 import { useMemo, useRef, useState } from 'react'
-import type { CustomDocument } from './custom-cases'
+import type { CustomDocument } from '../studio/custom-cases'
 import { buildEvidencePrompt, parseEvidenceLayout } from './ai-evidence'
 import type { EvidenceLayout } from './ai-evidence'
 import { DynamicEvidence } from './ai-evidence-renderer'
