@@ -12,7 +12,7 @@ Mẫu kiểm thử có tại `samples/scholarship-demo.case.json`: hai email, m�
 
 Chạy `pnpm test` để kiểm thử và `pnpm build` để tạo bản phát hành.
 
-**[Chơi SCAM SHIFT trực tiếp trên GitHub Pages](https://beclone.github.io/SCAM_SHIFT-/)**
+**[Chơi SCAM SHIFT trực tiếp trên GitHub Pages](https://beclone.github.io/SCAM-SHIFT-/)**
 
 Trò chơi điều tra an toàn số bằng tiếng Việt. Chapter 01 gồm Tuition Notice, Dream Job, Identity Update, Familiar Stranger và Viral Illusion, một vụ luyện tập riêng và báo cáo nghiệp vụ sau mỗi quyết định. Nội dung và ứng dụng trong game đều dùng dữ liệu hư cấu.
 
